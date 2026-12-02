@@ -13,3 +13,14 @@ htmlcov/
 *.report.json
 report.json
 .env
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+.env.*
+!.env.example
+credentials.json
+secrets.json
+*.secret

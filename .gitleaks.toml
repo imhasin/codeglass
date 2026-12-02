@@ -1,0 +1,12 @@
+# Test fixtures in tests/ deliberately contain fake credentials (hunter2,
+# P@ssw0rd123!, base64 flag{...} tokens) so the secret detector has something
+# to find. They are not real secrets.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "fake credentials used as detector test fixtures"
+paths = [
+  '''^tests/samples/''',
+  '''^tests/golden/''',
+]
