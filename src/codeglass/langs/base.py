@@ -201,6 +201,7 @@ class LangSpec:
     eq_ops: Set[str] = {"==", "===", "!=", "!=="}
     literal_types: Set[str] = set()  # numbers, booleans, null... (non-string constants)
     nested_scope_types: Set[str] = set()  # node types whose bodies are separate scopes (functions, classes)
+    global_sources: Dict[str, str] = {}  # variables that always hold untrusted data (PHP superglobals)
 
     # ------------------------------------------------------------------ names
     def node_name(self, node: Optional[Node], ctx: FileCtx) -> str:

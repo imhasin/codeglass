@@ -39,7 +39,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="codeglass",
         description="Offline code explainer: structure, behaviour, data flow, web surface and security flags for "
-                    "Python, JavaScript/TypeScript, HTML/CSS, C/C++, C#, Go and Rust.",
+                    "Python, JavaScript/TypeScript, PHP, Shell, HTML/CSS, C/C++, C#, Go and Rust.",
         epilog=EPILOG, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("paths", nargs="*", help="files or directories to analyse; '-' reads stdin")
     p.add_argument("-l", "--lang", help="force the language (python, javascript, typescript, tsx, c, cpp, csharp, go, rust, "

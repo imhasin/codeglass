@@ -62,16 +62,20 @@ CATEGORY_LABELS: Dict[str, str] = {
     "email": "Email",
     "dns": "DNS",
     "compression": "Archives / compression",
+    "file-include": "File inclusion (include/require)",
+    "upload": "File uploads",
+    "output": "Response output",
+    "validation": "Validation / escaping",
 }
 
 # Display order for the behaviour section: most security-relevant first.
 CATEGORY_ORDER = [
-    "exec", "code-eval", "process", "memory", "deserialize", "sql", "nosql", "ldap", "xml",
+    "exec", "code-eval", "file-include", "upload", "process", "memory", "deserialize", "sql", "nosql", "ldap", "xml",
     "template", "dom-sink", "redirect", "messaging", "dom-source", "input", "http-server",
     "http-client", "network", "ssh", "dns", "email", "fs-write", "fs-read", "fs", "env", "auth",
     "crypto", "random", "privilege", "registry", "persistence", "keylogging", "evasion", "recon",
     "reflection", "encoding", "storage", "exploit", "ipc", "concurrency", "compression", "regex",
-    "logging",
+    "output", "validation", "logging",
 ]
 
 SINK_LABELS: Dict[str, str] = {

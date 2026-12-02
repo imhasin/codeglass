@@ -1,0 +1,61 @@
+{
+  "behaviours": [
+    "11:php.superglobal",
+    "12:php.include",
+    "14:php.superglobal",
+    "15:php.db-method",
+    "17:php.superglobal",
+    "18:php.system",
+    "20:php.strcmp",
+    "20:php.superglobal",
+    "24:php.superglobal",
+    "24:php.unserialize",
+    "26:php.superglobal",
+    "27:php.move-upload",
+    "27:php.superglobal",
+    "29:php.echo",
+    "29:php.superglobal",
+    "31:php.superglobal",
+    "31:php.xml-load",
+    "3:php.include",
+    "5:php.db-connect",
+    "8:php.include"
+  ],
+  "entry_points": [
+    "top-level PHP code (runs on every request to this file)"
+  ],
+  "findings": [
+    "critical:taint-command@18",
+    "critical:taint-deserialize@24",
+    "critical:taint-path@12",
+    "critical:taint-sql@15",
+    "high:php-type-juggling@20",
+    "high:php-upload@27",
+    "high:taint-xml@31",
+    "medium:taint-xss@29"
+  ],
+  "flows": [
+    "http@11 -> path@12 (php.include)",
+    "http@14 -> sql@15 (php.db-method)",
+    "http@17 -> command@18 (php.system)",
+    "http@24 -> deserialize@24 (php.unserialize)",
+    "http@29 -> xss@29 (php.echo)",
+    "http@31 -> xml@31 (php.xml-load)"
+  ],
+  "functions": [
+    "render"
+  ],
+  "imports": [],
+  "language": "php",
+  "parse_status": "clean",
+  "program_kind": [
+    "PHP web page / endpoint (top-level code runs on every request)"
+  ],
+  "routes": [],
+  "strings": [
+    "sql@15:SELECT * FROM users WHERE id ="
+  ],
+  "web_keys": [
+    "inputs"
+  ]
+}

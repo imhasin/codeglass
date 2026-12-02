@@ -26,6 +26,8 @@ VERB: Dict[str, str] = {
     "ipc": "uses IPC/pipes", "redirect": "redirects/navigates", "logging": "logs output", "regex": "uses regular expressions",
     "exploit": "uses exploit-development helpers", "ssh": "uses SSH", "email": "sends email", "dns": "does DNS lookups",
     "compression": "handles archives/compression",
+    "file-include": "includes other PHP files", "upload": "stores uploaded files", "output": "writes response output",
+    "validation": "validates/escapes input",
 }
 
 
@@ -226,6 +228,19 @@ def program_kind(ex: Extractor, routes: list, tags: List[Tag], web: Dict[str, An
         if any(m == k or m.startswith(k) for m in mods for k in keys):
             fw = name
             break
+    if lang == "bash":
+        kinds.append("shell script (what it can do depends on who runs it: a root cron job, a sudo rule, a SUID wrapper)")
+        return kinds
+    if lang == "php":
+        srcs = {t.source for t in tags if t.source}
+        if "http" in srcs or "http-server" in cats or "file-include" in cats or "output" in cats:
+            fw2 = next((n for n, k in (("Laravel", "illuminate"), ("Symfony", "symfony")) if any(m.startswith(k) for m in mods)), "")
+            kinds.append("PHP web page / endpoint (top-level code runs on every request)" + (f" ({fw2})" if fw2 else ""))
+        elif "argv" in srcs:
+            kinds.append("command-line tool")
+        else:
+            kinds.append("PHP include / library file")
+        return kinds
     if routes or "http-server" in cats:
         kinds.append(f"web server / API{' (' + fw + ')' if fw else ''} with {len(routes)} route{'s' if len(routes) != 1 else ''}")
     if lang in ("javascript", "typescript", "tsx") and ({"dom-sink", "dom-source", "storage", "messaging"} & cats or

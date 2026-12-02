@@ -6,6 +6,19 @@ All notable changes to codeglass are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- PHP support (`.php`/`.phtml`/`.inc` ...): superglobals (`$_GET`/`$_POST`/`$_REQUEST`/`$_COOKIE`/`$_FILES`/`$_SERVER`
+  headers) as untrusted sources, and PHP-specific sinks and checks — file inclusion (LFI/RFI), command execution,
+  SQL (incl. `mysqli`/PDO method calls), object injection via `unserialize`, `preg_replace` `/e`, `extract`/`parse_str`
+  variable overwrite, XXE (`LIBXML_NOENT`), file uploads stored under the client filename, non-recursive `../` filters,
+  and loose-comparison type juggling (`strcmp` array trick, `0e` magic hashes, `==` on request data).
+- Shell support (bash/sh): the script is read as the thing a privileged user runs. `eval`/`source`, `curl | sh`,
+  `tar`/`chown`/`rsync`/`zip` wildcard argument injection, unquoted `[[ $a == $b ]]` glob matching in auth checks,
+  SUID/world-writable `chmod`, commands called without an absolute path (PATH hijack), and passwords passed on the
+  command line. `$1`..`$9`/`$@` and `read` variables are tracked as untrusted input.
+- Guard awareness: a taint flow whose sink sits inside an input-validation check (`is_numeric`, `preg_match`,
+  `filter_var`, allow-lists ...) is downgraded and annotated instead of reported at full severity.
+
 ## [0.2.0] - 2026-12-02
 
 Minor release. The default text report is longer, but no flag was removed or renamed, the

@@ -19,6 +19,8 @@ _PACK = {
     "csharp": "csharp",
     "go": "go",
     "rust": "rust",
+    "php": "php",
+    "bash": "bash",
 }
 
 

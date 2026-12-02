@@ -31,5 +31,5 @@ def test_every_language_has_a_sample():
     from codeglass.langs import by_extension
 
     langs = {by_extension(n) for n in SAMPLE_FILES}
-    for lang in ("python", "javascript", "typescript", "tsx", "c", "cpp", "csharp", "go", "rust", "html", "css"):
+    for lang in ("python", "javascript", "typescript", "tsx", "c", "cpp", "csharp", "go", "rust", "php", "bash", "html", "css"):
         assert lang in langs, lang

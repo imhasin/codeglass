@@ -20,7 +20,8 @@ def score(text: str) -> Dict[str, float]:
     t = text[:SAMPLE]
     low = t.lower()
     lines = _lines(t)
-    s: Dict[str, float] = {k: 0.0 for k in ("python", "javascript", "typescript", "c", "cpp", "csharp", "go", "rust", "html", "css")}
+    s: Dict[str, float] = {k: 0.0 for k in ("python", "javascript", "typescript", "c", "cpp", "csharp", "go", "rust", "html", "css",
+                                            "php", "bash")}
 
     def starts(prefixes, lang, w):
         for ln in lines:
@@ -75,6 +76,14 @@ def score(text: str) -> Dict[str, float]:
     starts(("@media", "@import", "@font-face", "@keyframes", ":root", "body {", "html {", "* {"), "css", 2.0)
     if "function" in low or "=>" in t or "def " in t:
         s["css"] -= 4
+    # PHP
+    if "<?php" in low or "<?=" in t:
+        s["php"] += 8
+    has(("$_GET[", "$_POST[", "$_REQUEST[", "$_SERVER[", "$_FILES[", "$_SESSION[", "->query(", "mysqli_", "echo $", "isset($",
+         "function __construct", "$this->", "require_once", "include_once"), "php", 1.2)
+    # shell
+    starts(("if [", "if [[", "for ", "while ", "done", "fi", "esac", "export ", "echo ", "cd ", "sudo ", "set -e", "#!/"), "bash", 0.6)
+    has(("$(", "${", "&&", " | grep", "2>/dev/null", " -eq ", " -ne ", "; then", "; do", "$1", "$@"), "bash", 0.5)
     # disambiguation
     if s["html"] >= 6:
         for k in s:
@@ -104,6 +113,10 @@ def from_shebang(text: str) -> Optional[str]:
         return "typescript"
     if "node" in first or "deno" in first or "bun" in first:
         return "javascript"
+    if "php" in first:
+        return "php"
+    if any(sh in first for sh in ("/sh", "bash", "zsh", "dash", "ksh", "env sh")):
+        return "bash"
     return None
 
 
