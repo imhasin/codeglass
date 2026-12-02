@@ -1,0 +1,58 @@
+{
+  "behaviours": [
+    "13:py.requests",
+    "14:py.open",
+    "20:py.archive",
+    "21:py.extractall",
+    "25:py.argparse",
+    "26:py.argparse",
+    "27:py.argparse",
+    "28:py.parse-args",
+    "31:py.os-system",
+    "9:py.b64"
+  ],
+  "entry_points": [
+    "if __name__ == '__main__' block (line 34)",
+    "main() \u2014 main() function (line 24)",
+    "top-level code runs on load/import (2 calls)"
+  ],
+  "findings": [
+    "low:api-compression@21",
+    "low:taint-ssrf@13",
+    "medium:config-network@13",
+    "medium:taint-command@31"
+  ],
+  "flows": [
+    "argv@28 -> command@31 (py.os-system)",
+    "argv@28 -> ssrf@13 (py.requests)"
+  ],
+  "functions": [
+    "fetch",
+    "main",
+    "unpack"
+  ],
+  "imports": [
+    "argparse",
+    "base64",
+    "os",
+    "requests",
+    "tarfile"
+  ],
+  "language": "python",
+  "parse_status": "clean",
+  "program_kind": [
+    "command-line tool"
+  ],
+  "routes": [],
+  "strings": [
+    "decoded@9:flag{b64_banner}",
+    "encoded@9:ZmxhZ3tiNjRfYmFubmVyfQ==",
+    "flag@9:flag{b64_banner}",
+    "path@27:/tmp/x",
+    "path@29:/tmp/dl.tar"
+  ],
+  "web_keys": [
+    "inputs",
+    "requests"
+  ]
+}

@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "codeglass"
+version = "0.1.0"
+description = "Offline code explainer for CTFs: structure, behaviour, data flow, web surface and security flags"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "imhasin" }]
+keywords = ["ctf", "static-analysis", "tree-sitter", "security", "code-explainer", "taint"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+    "Topic :: Software Development :: Disassemblers",
+]
+dependencies = [
+    "tree-sitter>=0.25,<0.28",
+    "tree-sitter-python>=0.23",
+    "tree-sitter-javascript>=0.23",
+    "tree-sitter-typescript>=0.23",
+    "tree-sitter-c>=0.23",
+    "tree-sitter-cpp>=0.23",
+    "tree-sitter-c-sharp>=0.23",
+    "tree-sitter-go>=0.23",
+    "tree-sitter-rust>=0.23",
+    "tree-sitter-html>=0.23",
+    "tree-sitter-css>=0.23",
+]
+
+[project.optional-dependencies]
+secrets = ["scansecret-core @ git+https://github.com/imhasin/scansecret-core.git@e027cf1b2097523ab8af9f8c054d40afb6ffcf5f"]
+llm = ["anthropic>=0.70"]
+dev = ["pytest>=7"]
+
+[project.scripts]
+codeglass = "codeglass.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

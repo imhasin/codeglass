@@ -1,0 +1,34 @@
+{
+  "behaviours": [
+    "5:js.location",
+    "5:js.navigate"
+  ],
+  "entry_points": [
+    "Comment() \u2014 exported (line 3)"
+  ],
+  "findings": [
+    "low:config-dom-sink@5",
+    "medium:taint-redirect@5"
+  ],
+  "flows": [
+    "dom@5 -> redirect@5 (js.navigate)"
+  ],
+  "functions": [
+    "Comment",
+    "Comment.<lambda>"
+  ],
+  "imports": [
+    "react"
+  ],
+  "language": "tsx",
+  "parse_status": "clean",
+  "program_kind": [
+    "browser-side script (runs in the visitor's browser)"
+  ],
+  "routes": [],
+  "strings": [],
+  "web_keys": [
+    "event_handlers",
+    "inputs"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "behaviours": [
+    "15:go.request",
+    "16:go.exec-command",
+    "16:go.exec-run",
+    "25:go.request",
+    "26:go.sql-query",
+    "28:go.write-response",
+    "32:go.weak-hash",
+    "39:go.listen-serve"
+  ],
+  "entry_points": [
+    "ping() \u2014 HTTP route handler [ANY /ping] (line 14)",
+    "user() \u2014 HTTP route handler [ANY /user] (line 24)",
+    "main() \u2014 program entry point (main) (line 35)"
+  ],
+  "findings": [
+    "critical:taint-command@16",
+    "critical:taint-sql@26",
+    "low:api-crypto@32",
+    "medium:config-network@36",
+    "medium:taint-xss@28"
+  ],
+  "flows": [
+    "http@15 -> command@16 (go.exec-command)",
+    "http@25 -> sql@26 (go.sql-query)",
+    "http@25 -> xss@28 (go.write-response)"
+  ],
+  "functions": [
+    "hash",
+    "main",
+    "ping",
+    "user"
+  ],
+  "imports": [
+    "crypto/md5",
+    "crypto/tls",
+    "database/sql",
+    "fmt",
+    "net/http",
+    "os/exec"
+  ],
+  "language": "go",
+  "parse_status": "clean",
+  "program_kind": [
+    "web server / API with 2 routes"
+  ],
+  "routes": [
+    "ANY /ping -> ping",
+    "ANY /user -> user"
+  ],
+  "strings": [
+    "endpoint@38:/user",
+    "sql@26:SELECT name FROM users WHERE id ="
+  ],
+  "web_keys": [
+    "inputs"
+  ]
+}

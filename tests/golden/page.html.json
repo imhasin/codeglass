@@ -1,0 +1,66 @@
+{
+  "behaviours": [
+    "13:js.dom-query",
+    "13:js.form-value",
+    "19:js.dom-query",
+    "19:js.innerhtml",
+    "19:js.location",
+    "22:js.location",
+    "23:js.jquery-html",
+    "24:js.dom-listener",
+    "26:js.eval",
+    "28:js.fetch",
+    "29:js.storage",
+    "29:js.storage-set"
+  ],
+  "entry_points": [
+    "inline onclick on <button>: runs when the user triggers it",
+    "javascript: URL in <a href>: runs when the user triggers it",
+    "<script> at line 16: top-level code runs on load/import (8 calls)"
+  ],
+  "findings": [
+    "critical:taint-code@26",
+    "high:hardcoded-comparison@18",
+    "high:taint-xss@19",
+    "high:taint-xss@23"
+  ],
+  "flows": [
+    "dom@19 -> xss@19 (js.innerhtml)",
+    "dom@22 -> xss@23 (js.jquery-html)",
+    "message@24 -> code@26 (js.eval)"
+  ],
+  "functions": [
+    "<callback:window.addEventListener>",
+    "checkPin"
+  ],
+  "imports": [],
+  "language": "html",
+  "parse_status": "clean",
+  "program_kind": [
+    "HTML page (1 form, 1 inline script, 1 external script)",
+    "browser-side script (runs in the visitor's browser)"
+  ],
+  "routes": [],
+  "strings": [
+    "encoded@8:ZmxhZ3tjb21tZW50X2ZsYWd9",
+    "endpoint@28:/api/v2/profile",
+    "endpoint@8:/api/v1/debug?token=ZmxhZ3tjb21tZW50X2ZsYWd9",
+    "endpoint@9:/auth",
+    "flag@8:flag{comment_flag}",
+    "url@25:https://portal.example.com",
+    "url@5:https://cdn.example.com/jquery.min.js"
+  ],
+  "web_keys": [
+    "dom_sinks",
+    "event_handlers",
+    "forms",
+    "hidden_inputs",
+    "inline_handlers",
+    "inputs",
+    "links",
+    "message_listeners",
+    "requests",
+    "scripts",
+    "storage"
+  ]
+}

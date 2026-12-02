@@ -1,0 +1,82 @@
+{
+  "behaviours": [
+    "14:py.subprocess",
+    "18:py.sql-connect",
+    "20:py.sql-execute",
+    "26:py.flask-request",
+    "33:py.render-string",
+    "38:py.flask-request",
+    "39:py.hexcodec",
+    "39:py.pickle",
+    "44:py.flask-request",
+    "45:py.flask-request",
+    "45:py.redirect",
+    "51:py.flask-request",
+    "52:py.subprocess",
+    "56:py.flask-run",
+    "7:py.flask-app",
+    "8:py.secret-key"
+  ],
+  "entry_points": [
+    "if __name__ == '__main__' block (line 55)",
+    "ping() \u2014 HTTP route handler [POST /ping] (line 25)",
+    "user() \u2014 HTTP route handler [ANY /user/<name>] (line 31)",
+    "load() \u2014 HTTP route handler [ANY /load] (line 37)",
+    "login() \u2014 HTTP route handler [POST /login] (line 43)",
+    "safe() \u2014 HTTP route handler [ANY /safe] (line 50)",
+    "top-level code runs on load/import (7 calls)"
+  ],
+  "findings": [
+    "critical:taint-command@14",
+    "critical:taint-deserialize@39",
+    "critical:taint-sql@20",
+    "critical:taint-template@33",
+    "high:secret@8",
+    "high:secret@9",
+    "medium:config-http-server@56",
+    "medium:hardcoded-comparison@44",
+    "medium:taint-redirect@45"
+  ],
+  "flows": [
+    "http@26 -> command@14 (py.subprocess)",
+    "http@31 -> sql@20 (py.sql-execute)",
+    "http@31 -> template@33 (py.render-string)",
+    "http@38 -> deserialize@39 (py.pickle)",
+    "http@45 -> redirect@45 (py.redirect)"
+  ],
+  "functions": [
+    "load",
+    "login",
+    "lookup",
+    "ping",
+    "run_ping",
+    "safe",
+    "user"
+  ],
+  "imports": [
+    "flask",
+    "os",
+    "pickle",
+    "sqlite3",
+    "subprocess"
+  ],
+  "language": "python",
+  "parse_status": "clean",
+  "program_kind": [
+    "web server / API (Flask) with 5 routes"
+  ],
+  "routes": [
+    "ANY /load -> load",
+    "ANY /safe -> safe",
+    "ANY /user/<name> -> user",
+    "POST /login -> login",
+    "POST /ping -> ping"
+  ],
+  "strings": [
+    "endpoint@42:/login",
+    "sql@20:SELECT * FROM users WHERE name = '{\u2026}'"
+  ],
+  "web_keys": [
+    "inputs"
+  ]
+}

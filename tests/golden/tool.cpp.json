@@ -1,0 +1,43 @@
+{
+  "behaviours": [
+    "10:cpp.ifstream",
+    "14:c.system",
+    "22:cpp.cin",
+    "22:cpp.getline"
+  ],
+  "entry_points": [
+    "main() \u2014 program entry point (main) (line 19)"
+  ],
+  "findings": [
+    "low:taint-path@10",
+    "medium:taint-command@14"
+  ],
+  "flows": [
+    "argv@19 -> command@14 (c.system)",
+    "stdin@22 -> path@10 (cpp.ifstream)"
+  ],
+  "functions": [
+    "Runner.Runner",
+    "Runner.read",
+    "Runner.run",
+    "main"
+  ],
+  "imports": [
+    "cstdlib",
+    "fstream",
+    "iostream",
+    "string"
+  ],
+  "language": "cpp",
+  "parse_status": "clean",
+  "program_kind": [
+    "command-line tool"
+  ],
+  "routes": [],
+  "strings": [
+    "path@20:/var/data"
+  ],
+  "web_keys": [
+    "inputs"
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "behaviours": [
+    "11:js.req",
+    "12:js.path",
+    "13:js.fs-read",
+    "13:js.res-send",
+    "17:js.cp-exec",
+    "17:js.req",
+    "17:js.res-send",
+    "25:js.req",
+    "25:js.res-send",
+    "29:js.jwt-verify",
+    "29:js.req",
+    "30:js.env",
+    "30:js.res-json",
+    "34:js.eval",
+    "34:js.req",
+    "34:js.res-send",
+    "37:js.listen",
+    "7:js.express"
+  ],
+  "entry_points": [
+    "<callback:app.get>() \u2014 HTTP route handler [GET /api/files] (line 10)",
+    "<callback:app.post>() \u2014 HTTP route handler [POST /api/exec] (line 16)",
+    "<callback:app.get>@L24() \u2014 HTTP route handler [GET /hello] (line 24)",
+    "<callback:app.get>@L28() \u2014 HTTP route handler [GET /admin] (line 28)",
+    "<callback:app.get>@L33() \u2014 HTTP route handler [GET /calc] (line 33)",
+    "top-level code runs on load/import (12 calls)"
+  ],
+  "findings": [
+    "critical:taint-code@34",
+    "critical:taint-command@17",
+    "high:config-auth@29",
+    "high:secret@8",
+    "high:taint-path@13",
+    "low:taint-xss@13",
+    "medium:taint-xss@25",
+    "medium:taint-xss@34"
+  ],
+  "flows": [
+    "file@13 -> xss@13 (js.res-send)",
+    "http@11 -> path@13 (js.fs-read)",
+    "http@17 -> command@17 (js.cp-exec)",
+    "http@25 -> xss@25 (js.res-send)",
+    "http@34 -> code@34 (js.eval)",
+    "http@34 -> xss@34 (js.res-send)"
+  ],
+  "functions": [
+    "<callback:app.get>",
+    "<callback:app.get>@L24",
+    "<callback:app.get>@L28",
+    "<callback:app.get>@L33",
+    "<callback:app.post>",
+    "<callback:app.post>.<callback:exec>",
+    "render"
+  ],
+  "imports": [
+    "child_process",
+    "express",
+    "fs",
+    "jsonwebtoken",
+    "path"
+  ],
+  "language": "javascript",
+  "parse_status": "clean",
+  "program_kind": [
+    "web server / API (Express) with 5 routes"
+  ],
+  "routes": [
+    "GET /admin -> <callback:app.get>@L28",
+    "GET /api/files -> <callback:app.get>",
+    "GET /calc -> <callback:app.get>@L33",
+    "GET /hello -> <callback:app.get>@L24",
+    "POST /api/exec -> <callback:app.post>"
+  ],
+  "strings": [
+    "endpoint@10:/api/files",
+    "endpoint@16:/api/exec",
+    "endpoint@28:/admin"
+  ],
+  "web_keys": [
+    "dom_sinks",
+    "inputs"
+  ]
+}

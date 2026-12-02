@@ -1,0 +1,16 @@
+# Changelog
+
+## 0.1.0
+
+First release.
+
+- Tree-sitter parsing for Python, JavaScript, TypeScript/TSX, C, C++, C#, Go, Rust, HTML and CSS, with parse timeouts, broken-snippet call recovery and a lexical fallback.
+- Language detection from `--lang`, extension, shebang, then content heuristics with a trial parse.
+- Structural map: imports with aliases, classes, functions, call graph, recursion, entry points and an execution outline.
+- About 500 API rules across six packs (sources, sinks, sanitizers, flags), member rules, insecure-setting rules and framework parameter sources.
+- Intra-file taint tracking with function summaries, sanitizers, out-arguments and receiver propagation.
+- Web analysis: routes (Flask, FastAPI, Django, Express, NestJS, ASP.NET, net/http, gin, actix, axum), request inputs, outbound requests, event handlers, DOM sinks, storage, postMessage origin checks, HTML documents and CSS.
+- String intelligence: URLs, IPs, paths, endpoints, SQL and shell text, base64/hex/percent/char-code decoding (layered), JWT decoding, hash identification, CTF flag formats, comments.
+- Security findings with remediation notes, separate from the explanation; secrets via scansecret-core (optional) plus built-in rules, masked unless `--reveal`.
+- Text report with an annotated source mode, and JSON in the shared finding schema 1.0.
+- Optional `--explain` layer (Anthropic API), off by default, with secret redaction and a size cap.

