@@ -124,3 +124,17 @@ def test_explain_without_sdk_fails_gracefully(monkeypatch, capsys):
     err = capsys.readouterr().err
     assert code == 0
     assert "sends the analysed code" in err and "not installed" in err
+
+
+def test_default_is_full_depth(tmp_path, capsys):
+    from codeglass.cli import main
+    src = tmp_path / "a.py"
+    src.write_text("import os\n" + "".join(f"def f{i}(x):\n    return os.system(x)\n" for i in range(200)))
+    assert main([str(src), "--no-color"]) == 0
+    full = capsys.readouterr().out
+    assert "f199" in full and "more (use --verbose)" not in full
+    assert "Annotated" in full or "annot" in full.lower()
+    assert main([str(src), "--no-color", "--brief", "--no-annotate"]) == 0
+    brief = capsys.readouterr().out
+    assert len(brief) < len(full)
+    assert "more (use --verbose)" in brief
