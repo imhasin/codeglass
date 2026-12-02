@@ -182,6 +182,14 @@ class Analyzer:
         if opts.lang and lang is None:
             notes.append(f"unknown --lang {clean(opts.lang)!r}; falling back to content detection")
             lang, how = detect(text, path, None, trial=trial)
+        if lang == "php" and text.lstrip()[:1] != "<":
+            # a PHP fragment that begins in PHP mode (no leading <?php, common in
+            # snippets and included files). tree-sitter-php assumes a file starts
+            # in HTML, so the leading code would be swallowed as text. Prepend an
+            # opening tag on line 1 (column-only shift) so it parses as PHP.
+            data = b"<?php " + data
+            text = "<?php " + text
+            lines = text.split("\n")
         lines = text.split("\n")
         a = Analysis(path=path, language=lang or "unknown", language_display=LANGS[lang].display if lang else "unknown",
                      detected_by=how, lines=len(lines), size=size)

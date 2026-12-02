@@ -242,6 +242,8 @@ class TaintEngine:
             if it is not None and target is not None:
                 self._iter_to_loop[it.id] = (target, it)
         self._propagators = set(ex.rules.receiver_propagators)
+        self._globals = dict(getattr(spec, "global_sources", {}) or {})
+        self._globals.update(getattr(ex, "global_sources_extra", {}) or {})
         self._fn_nodes = {f.node.id: f for f in ex.functions if f.node is not None}
         self._cur: Optional[Tuple[FunctionInfo, Dict[str, Taint]]] = None
 
@@ -414,6 +416,8 @@ class TaintEngine:
             self._D[nid] = name
             if not self._skip_ident(node):
                 res = self._lookup(f, env, name)
+                if not res and name in self._globals and name not in env:
+                    res = frozenset([Origin(self._globals[name], name, ctx.line(node))])
         elif t in self._member_types or t in self._subscript_types:
             m = ex.members_by_id.get(nid)
             acc: List[Origin] = []

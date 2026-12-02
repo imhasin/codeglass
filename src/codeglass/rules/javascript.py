@@ -175,7 +175,9 @@ API = [
       note="user data inside the template source means server-side template injection"),
     # --- SQL / NoSQL ----------------------------------------------------------------------------
     R("js.sql-query", ("*.query", "*.execute", "*.raw", "*.whereRaw", "*.orderByRaw", "*.havingRaw", "knex.raw",
-                       "sequelize.query", "*.$queryRawUnsafe", "*.$executeRawUnsafe", "*.unsafe"),
+                       "sequelize.query", "*.$queryRawUnsafe", "*.$executeRawUnsafe", "*.unsafe",
+                       "db.prepare", "db.run", "db.exec", "database.prepare", "database.run", "database.exec",
+                       "stmt.run", "stmt.get", "stmt.all"),
       "sql", "runs a SQL query", sink="sql", sink_args=(0,), severity="critical", confidence=0.6,
       note="safe when the SQL text is constant and values go in the parameters array"),
     R("js.sql-connect", ("mysql.createConnection", "mysql.createPool", "mysql2.createConnection", "pg.Pool", "pg.Client", "Pool",
