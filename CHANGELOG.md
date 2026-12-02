@@ -1,12 +1,36 @@
 # Changelog
 
-## Unreleased
+All notable changes to codeglass are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
 
-- Full depth by default: the CLI now shows every section with no display limits and appends the annotated source listing. `--brief` restores per-section limits, `--no-annotate` drops the listing, `-s` and `--min-severity` still narrow. `-v` and `-a` are accepted as no-ops. `--explain` stays opt-in because it uploads code.
+## [Unreleased]
 
-- README leads with pipx install (from GitHub, with extras, editable); CI now checks that `pipx install .` gives a working `codeglass` command.
+## [0.2.0] - 2026-12-02
 
-## 0.1.0
+Minor release. The default text report is longer, but no flag was removed or renamed, the
+JSON schema and exit codes are unchanged, and `-v`/`-a` are still accepted, so nothing that
+scripts against codeglass breaks.
+
+### Changed
+- Full depth by default: the CLI now shows every section with no display limits and appends
+  the annotated source listing. `-s` and `--min-severity` still narrow. `-v`/`--verbose` and
+  `-a`/`--annotate` are accepted as no-ops (they describe the new default).
+- README trimmed to install, how it works, why it exists and a docs link; the manual, pipeline,
+  JSON schema, scope and development notes move to a MkDocs site in `docs/`.
+- The optional `secrets` extra pins scansecret-core to the `v0.2.0` release tag instead of a
+  commit SHA.
+
+### Added
+- `--brief` restores the per-section display limits; `--no-annotate` drops the source listing.
+- CI checks that `pipx install .` gives a working `codeglass` command.
+- Repository hardening: actions pinned by SHA, gitleaks secret scan, Dependabot, `SECURITY.md`.
+
+### Security
+- Workflows run with `contents: read`; the docs deploy job alone gets `pages`/`id-token`
+  write, and only on `main`.
+
+## [0.1.0] - 2026-12-02
 
 First release.
 
@@ -20,3 +44,7 @@ First release.
 - Security findings with remediation notes, separate from the explanation; secrets via scansecret-core (optional) plus built-in rules, masked unless `--reveal`.
 - Text report with an annotated source mode, and JSON in the shared finding schema 1.0.
 - Optional `--explain` layer (Anthropic API), off by default, with secret redaction and a size cap.
+
+[Unreleased]: https://github.com/imhasin/codeglass/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/imhasin/codeglass/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/imhasin/codeglass/releases/tag/v0.1.0
