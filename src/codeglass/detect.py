@@ -21,7 +21,7 @@ def score(text: str) -> Dict[str, float]:
     low = t.lower()
     lines = _lines(t)
     s: Dict[str, float] = {k: 0.0 for k in ("python", "javascript", "typescript", "c", "cpp", "csharp", "go", "rust", "html", "css",
-                                            "php", "bash")}
+                                            "php", "bash", "ruby")}
 
     def starts(prefixes, lang, w):
         for ln in lines:
@@ -81,6 +81,11 @@ def score(text: str) -> Dict[str, float]:
         s["php"] += 8
     has(("$_GET[", "$_POST[", "$_REQUEST[", "$_SERVER[", "$_FILES[", "$_SESSION[", "->query(", "mysqli_", "echo $", "isset($",
          "function __construct", "$this->", "require_once", "include_once"), "php", 1.2)
+    # ruby
+    starts(("require ", "require_relative ", "def ", "class ", "module ", "attr_accessor", "puts ", "end"), "ruby", 0.5)
+    has((".each do", "=> ", "params[:", "do |", "nil?", "attr_", "<%= ", "ERB.new", ".to_s", "puts ", "require '", "end\n"), "ruby", 0.5)
+    if "do |" in t or "params[:" in t or "require '" in low or ".each do" in t:
+        s["ruby"] += 2
     # shell
     starts(("if [", "if [[", "for ", "while ", "done", "fi", "esac", "export ", "echo ", "cd ", "sudo ", "set -e", "#!/"), "bash", 0.6)
     has(("$(", "${", "&&", " | grep", "2>/dev/null", " -eq ", " -ne ", "; then", "; do", "$1", "$@"), "bash", 0.5)
@@ -115,6 +120,8 @@ def from_shebang(text: str) -> Optional[str]:
         return "javascript"
     if "php" in first:
         return "php"
+    if "ruby" in first or first.endswith("/ruby"):
+        return "ruby"
     if any(sh in first for sh in ("/sh", "bash", "zsh", "dash", "ksh", "env sh")):
         return "bash"
     return None

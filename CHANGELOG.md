@@ -16,8 +16,20 @@ All notable changes to codeglass are documented here. The format follows
   `tar`/`chown`/`rsync`/`zip` wildcard argument injection, unquoted `[[ $a == $b ]]` glob matching in auth checks,
   SUID/world-writable `chmod`, commands called without an absolute path (PATH hijack), and passwords passed on the
   command line. `$1`..`$9`/`$@` and `read` variables are tracked as untrusted input.
+- Ruby support (`.rb`/`.erb`/`.rake`): `params`/`cookies`/`request`/`session` (Sinatra/Rails) as untrusted sources,
+  and Ruby-specific sinks — command execution (`system`/`exec`/`` `backtick` ``/`Open3`/`IO.popen`), `eval` and
+  `instance_eval`, `send`/`public_send` reflection, ERB/Erubi template injection (SSTI), `Marshal.load` and unsafe
+  `YAML.load`/`Psych.load`/`Oj.object_load` deserialization (flagged even without a request flow, e.g.
+  `YAML.load(File.read(...))`), ActiveRecord string-interpolation SQL, path traversal, and SSRF.
+- POP-gadget awareness: a PHP magic method (`__destruct`/`__wakeup`/`__toString` ...) that reaches a sink is flagged
+  as an object-injection gadget. C `system`/`popen` with a relative or `$PATH`-resolved program name in a
+  `setuid`/`setgid` context is flagged as a PATH-hijack privilege-escalation vector.
 - Guard awareness: a taint flow whose sink sits inside an input-validation check (`is_numeric`, `preg_match`,
   `filter_var`, allow-lists ...) is downgraded and annotated instead of reported at full severity.
+
+### Fixed
+- JavaScript SQLite sinks (`db.prepare`/`db.run`/`db.exec`, `stmt.run`/`get`/`all`) are now matched by exact
+  receiver so they no longer misfire on DOM (`querySelector`), jQuery (`.html`), or `child_process.exec`.
 
 ## [0.2.0] - 2026-12-02
 

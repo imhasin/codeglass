@@ -123,3 +123,88 @@ def test_bash_pipe_to_shell(analyze):
 def test_bash_suid(analyze):
     a = analyze(BASH_SUID, path="b.sh")
     assert "api-privilege" in _types(a)
+
+
+# --- Ruby -------------------------------------------------------------------
+
+RB_CMDI = b"""require 'sinatra'
+get '/p' do
+  system("ping -c1 #{params[:host]}")
+end
+"""
+
+RB_BACKTICK = b"""get '/t' do
+  `traceroute #{params[:host]}`
+end
+"""
+
+RB_MARSHAL = b"""post '/r' do
+  Marshal.load(Base64.decode64(params[:blob]))
+end
+"""
+
+RB_YAML = b"""post '/c' do
+  YAML.load(params[:yaml])
+end
+"""
+
+RB_YAML_SAFE = b"""post '/c' do
+  YAML.safe_load(params[:yaml])
+end
+"""
+
+RB_ERB = b"""get '/g' do
+  ERB.new(params[:tpl]).result(binding)
+end
+"""
+
+RB_SEND = b"""get '/i' do
+  obj.send(params[:action])
+end
+"""
+
+RB_SQLI = b"""get '/u' do
+  DB.execute("SELECT * FROM users WHERE n='#{params[:n]}'")
+end
+"""
+
+RB_PATH = b"""get '/f' do
+  File.read("/data/#{params[:doc]}")
+end
+"""
+
+
+@pytest.mark.parametrize("src,flow", [
+    (RB_CMDI, ("http", "command")),
+    (RB_BACKTICK, ("http", "command")),
+    (RB_MARSHAL, ("http", "deserialize")),
+    (RB_YAML, ("http", "deserialize")),
+    (RB_ERB, ("http", "template")),
+    (RB_SEND, ("http", "reflection")),
+    (RB_SQLI, ("http", "sql")),
+    (RB_PATH, ("http", "path")),
+])
+def test_ruby_flows(analyze, src, flow):
+    a = analyze(src, path="x.rb")
+    assert a.language == "ruby"
+    assert flow in flow_kinds(a), (flow, flow_kinds(a))
+
+
+
+RB_YAML_FILE = b"""data = YAML.load(File.read("deps.yml"))
+"""
+
+
+def test_ruby_yaml_unsafe_flagged(analyze):
+    # No request taint (reads a file), so the standalone unsafe-loader flag is
+    # what must catch it -- the real "load a YAML config" RCE pattern.
+    a = analyze(RB_YAML_FILE, path="x.rb")
+    titles = " ".join((f.title or "") for f in a.findings).lower()
+    assert "yaml" in titles and "unsafe" in titles
+
+
+def test_ruby_yaml_safe_not_flagged(analyze):
+    # safe_load must NOT raise the unsafe-YAML deserialization flag
+    a = analyze(RB_YAML_SAFE, path="x.rb")
+    kinds = {f.sink_kind for f in a.flows}
+    assert "deserialize" not in kinds

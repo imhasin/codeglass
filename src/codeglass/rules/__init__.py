@@ -20,7 +20,9 @@ _PACK = {
     "go": "go",
     "rust": "rust",
     "php": "php",
+    "php-only": "php",
     "bash": "bash",
+    "ruby": "ruby",
 }
 
 

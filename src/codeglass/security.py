@@ -140,6 +140,9 @@ class SecurityAnalyzer:
             self._php_loose()
             self._php_upload()
             self._php_blacklist()
+            self._php_gadgets()
+        if self.ex.spec.name in ("c", "cpp"):
+            self._c_path_hijack()
         self._web(web)
         self._misc()
         # a standalone API flag is redundant when a data-flow finding already covers the same sink use
@@ -595,6 +598,10 @@ class SecurityAnalyzer:
         "zip": "files named '-T' and '-TT=sh x.sh' make zip run a command",
         "scp": "a file named '-oProxyCommand=sh x.sh' can run a command",
         "cp": "a symlink matched by the glob is followed (and '--preserve' style names become options)",
+        "mogrify": "ImageMagick reads '-write /path' or a crafted '*.*' entry as options; a file named '-help' or an MSL/SVG payload runs",
+        "convert": "ImageMagick reads a file named like an option, and MSL/SVG/label: inputs can read or write files",
+        "rm": "a file named '-rf' or '--' changes what rm deletes",
+        "awk": "a file named '-f prog' makes awk run that program file",
     }
 
     def _bash_checks(self) -> None:
@@ -701,6 +708,74 @@ class SecurityAnalyzer:
                 out.append(n)
             stack.extend(n.children)
         return out
+
+    _PHP_MAGIC = {"__destruct": "is called when the object is garbage-collected",
+                  "__wakeup": "runs during unserialize()", "__unserialize": "runs during unserialize()",
+                  "__toString": "runs when the object is used as a string",
+                  "__call": "runs on an undefined method call", "__get": "runs on an undefined property read",
+                  "__set": "runs on an undefined property write", "__invoke": "runs when the object is called"}
+
+    def _php_gadgets(self) -> None:
+        """A magic method whose body reaches a dangerous sink is a PHP
+        object-injection (POP) gadget: in an app that unserialize()s request
+        data, an attacker crafts the serialized object so these run with
+        attacker-set properties."""
+        ex = self.ex
+        by_node = {f.node.id: f for f in ex.functions if f.node is not None}
+        for cs in ex.calls:
+            fn = cs.fn
+            if fn.name not in self._PHP_MAGIC:
+                continue
+            for h in cs.hits:
+                if not h.sink:
+                    continue
+                self.add(Finding(
+                    finding_type="php-pop-gadget",
+                    title=f"Object-injection gadget: {fn.name}() reaches {SINK_LABELS.get(h.sink, h.sink)}",
+                    severity="high", line=cs.line, category="deserialize", evidence=ex.ctx.line_text(cs.line, 200),
+                    description=f"{fn.name}() {self._PHP_MAGIC[fn.name]}, and here it calls {clean(cs.name)} "
+                                f"({SINK_LABELS.get(h.sink, h.sink)}) using object properties. If any unserialize() in the "
+                                f"app takes request data, a crafted object makes this run with attacker-chosen property "
+                                f"values (PHP object injection / POP chain).",
+                    recommendation="Never unserialize() untrusted input (use JSON); if you must, pass "
+                                   "allowed_classes => false and keep dangerous operations out of magic methods.",
+                    confidence=0.7, extra={"method": fn.name, "sink": h.sink}), key=("php-pop", cs.line, h.rule.id))
+
+    def _c_path_hijack(self) -> None:
+        """system()/popen()/execlp()/execvp() with a program that is not an
+        absolute path resolves it via $PATH; in a SUID binary that is a
+        classic privilege escalation."""
+        ex = self.ex
+        src = ex.ctx.src
+        suid = any(k in src for k in (b"setuid", b"seteuid", b"setresuid", b"setgid", b"setresgid", b"setegid"))
+        PATH_CALLS = {"system": 0, "popen": 0, "execlp": 0, "execvp": 0, "execvpe": 0, "wordexp": 0}
+        for cs in ex.calls:
+            base = cs.raw.split(".")[-1] if cs.raw else ""
+            if base not in PATH_CALLS or not cs.args:
+                continue
+            lit = ex._literal(cs.args[0])
+            if lit is None:
+                continue
+            prog = lit.strip()
+            first = prog.split()[0] if prog.split() else prog
+            relative = bool(first) and not first.startswith(("/", "\\", "."))
+            uses_env = first.rsplit("/", 1)[-1] == "env"
+            # a bare builtin-ish absolute like /bin/sh -c "<const>" with no PATH lookup of the real prog
+            if not relative and not uses_env:
+                continue
+            sev = "high" if suid else "low"
+            why = ("uses env, which finds the program via $PATH" if uses_env
+                   else f"runs '{short(clean(first), 40)}' by name, which is resolved through $PATH")
+            self.add(Finding(
+                finding_type="c-path-hijack", title="Command run via $PATH (PATH hijack if SUID/privileged)",
+                severity=sev, line=cs.line, category="exec", evidence=ex.ctx.line_text(cs.line, 200),
+                description=f"{base}() {why}." + (" This binary also sets its UID/GID (SUID context), so a program of that "
+                            "name placed earlier in $PATH runs with the binary's privileges." if suid else
+                            " If this ever runs as a SUID binary or a privileged service, a same-named program earlier in "
+                            "$PATH runs with those privileges."),
+                recommendation="Call programs by absolute path, reset PATH to a known-safe value, and drop privileges "
+                               "before exec where possible.",
+                confidence=0.75 if suid else 0.5, extra={"call": base, "suid": suid}), key=("c-path", cs.line))
 
     def _idents(self, node) -> List[str]:
         out: List[str] = []

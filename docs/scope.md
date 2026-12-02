@@ -11,7 +11,7 @@ What it is not:
 - **No macro expansion, no preprocessor, no build context.** C/C++ `#define`d APIs and Rust procedural macros are opaque; `format!`/`concat!` are treated as string building.
 - **Server-side templates are not analysed.** PHP, JSP, ERB, Razor and Jinja code inside HTML is reported as present; only the HTML/JS parts are analysed.
 - **Minified or obfuscated code** parses fine, but explanations are only as readable as the names in it. Constant decoders (`atob("…")`, `String.fromCharCode(…)`, `Buffer.from(…, "hex")`) are evaluated; computed obfuscation is not.
-- **Languages** are the ones listed above. Java, Kotlin, PHP, Ruby, Perl and shell scripts are not supported (strings and secrets are still scanned when the language is not recognised).
+- **Languages** are the ones listed above. Java, Kotlin and Perl are not supported (strings and secrets are still scanned when the language is not recognised).
 - **Deliberately excluded:** a catalogue of Windows API attack techniques (process injection, shellcode loaders, AMSI/ETW tampering, credential dumping) and "looks like malware family X" classification. Windows APIs that matter for understanding ordinary code (process creation, registry, services, DPAPI, P/Invoke declarations) are still explained.
 - **Findings describe weaknesses and fixes.** Recommendations say how the code should be repaired; codeglass never generates attack payloads.
 

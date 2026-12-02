@@ -19,7 +19,7 @@ Sections: `summary`, `entry`, `structure`, `behaviour`, `flows`, `web`, `strings
 
 | Option | Meaning |
 |---|---|
-| `-l/--lang` | python, javascript, typescript, tsx, php, bash, c, cpp, csharp, go, rust, html, css (aliases: py, js, ts, c++, cs, golang, rs, sh, shell ...) |
+| `-l/--lang` | python, javascript, typescript, tsx, php, ruby, bash, c, cpp, csharp, go, rust, html, css (aliases: py, js, ts, rb, c++, cs, golang, rs, sh, shell ...) |
 | `--json` | JSON report (see below) |
 | `-o FILE` | write the report to FILE, created `0600`, refusing to follow a symlink at that path |
 | `--no-annotate` | omit the source listing with notes under each line (on by default; prints the input verbatim, cleaned of control characters) |
@@ -40,6 +40,7 @@ Exit status: 0 ok, 1 nothing could be analysed / write failed, 2 bad arguments, 
 | JavaScript | .js .mjs .cjs .jsx | Node (Express, Koa, Fastify, NestJS), browser DOM, Electron; 82 API rules |
 | TypeScript / TSX | .ts .mts .cts .tsx | shares the JavaScript rule pack; NestJS decorators, JSX props |
 | PHP | .php .phtml .php5 .inc ... | superglobals as sources, LFI/RFI, command injection, SQLi, object injection (unserialize), XXE, upload and `../` filter checks, type juggling; 59 API rules |
+| Ruby | .rb .erb .rake | params/cookies/request/session as sources, command injection (system/exec/backticks/Open3), eval, send/public_send reflection, ERB SSTI, Marshal and unsafe YAML/Oj deserialization, ActiveRecord SQLi, path traversal, SSRF |
 | Shell (bash/sh) | .sh .bash .zsh .ksh | reads it as the thing a privileged user runs: eval/source, `curl | sh`, tar/chown wildcard injection, unquoted `[[ == ]]` globbing, SUID/world-writable chmod, PATH-hijack, credentials on argv; 20 API rules |
 | C / C++ | .c .h / .cpp .cc .cxx .hpp ... | libc/POSIX, OpenSSL, C++ streams/filesystem; 68 API rules |
 | C# | .cs .csx | ASP.NET Core attributes and conventions, ADO.NET/EF/Dapper, formatters; 63 API rules |

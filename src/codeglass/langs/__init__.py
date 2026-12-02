@@ -35,6 +35,8 @@ LANGS: Dict[str, LangDef] = {d.id: d for d in [
     LangDef("rust", "Rust", (".rs",), "tree_sitter_rust", "language", "rust:RustSpec"),
     LangDef("php", "PHP", (".php", ".phtml", ".php3", ".php4", ".php5", ".php7", ".phps", ".pht", ".inc"), "tree_sitter_php",
             "language_php", "php:PhpSpec"),
+    LangDef("ruby", "Ruby", (".rb", ".erb", ".rake", ".gemspec"), "tree_sitter_ruby", "language", "ruby:RubySpec"),
+    LangDef("php-only", "PHP", (), "tree_sitter_php", "language_php_only", "php:PhpSpec"),
     LangDef("bash", "Shell (bash/sh)", (".sh", ".bash", ".zsh", ".ksh"), "tree_sitter_bash", "language", "bash:BashSpec"),
     LangDef("html", "HTML", (".html", ".htm", ".xhtml", ".shtml", ".svg", ".vue", ".aspx", ".cshtml",
                              ".jsp", ".ejs", ".hbs", ".twig"),
@@ -45,7 +47,7 @@ LANGS: Dict[str, LangDef] = {d.id: d for d in [
 ALIASES = {
     "py": "python", "python3": "python", "js": "javascript", "node": "javascript", "jsx": "javascript", "ts": "typescript",
     "c++": "cpp", "cxx": "cpp", "cs": "csharp", "c#": "csharp", "dotnet": "csharp", "golang": "go", "rs": "rust",
-    "htm": "html", "web": "html", "php5": "php", "php7": "php", "sh": "bash", "shell": "bash", "zsh": "bash",
+    "htm": "html", "web": "html", "php5": "php", "php7": "php", "sh": "bash", "shell": "bash", "zsh": "bash", "rb": "ruby",
 }
 
 _LANG_CACHE: Dict[str, object] = {}
