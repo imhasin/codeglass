@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- README leads with pipx install (from GitHub, with extras, editable); CI now checks that `pipx install .` gives a working `codeglass` command.
+
 ## 0.1.0
 
 First release.
