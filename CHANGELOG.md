@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Full depth by default: the CLI now shows every section with no display limits and appends the annotated source listing. `--brief` restores per-section limits, `--no-annotate` drops the listing, `-s` and `--min-severity` still narrow. `-v` and `-a` are accepted as no-ops. `--explain` stays opt-in because it uploads code.
+
 - README leads with pipx install (from GitHub, with extras, editable); CI now checks that `pipx install .` gives a working `codeglass` command.
 
 ## 0.1.0

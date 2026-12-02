@@ -92,13 +92,13 @@ Sections: `summary`, `entry`, `structure`, `behaviour`, `flows`, `web`, `strings
 | `-l/--lang` | python, javascript, typescript, tsx, c, cpp, csharp, go, rust, html, css (aliases: py, js, ts, c++, cs, golang, rs ...) |
 | `--json` | JSON report (see below) |
 | `-o FILE` | write the report to FILE, created `0600`, refusing to follow a symlink at that path |
-| `-a/--annotate` | source listing with notes under each line (prints the input verbatim, cleaned of control characters) |
+| `--no-annotate` | omit the source listing with notes under each line (on by default; prints the input verbatim, cleaned of control characters) |
 | `--min-severity` | hide findings below a level |
 | `--fail-on LEVEL` | exit status 3 if any finding is at or above LEVEL |
 | `--reveal` | do not mask secrets or compared literals |
 | `--no-scansecret` | built-in secret rules only |
 | `--max-bytes`, `--timeout`, `--max-files` | input size cap per file (default 5 MiB), parser timeout per unit (default 10 s), directory walk cap (default 500) |
-| `-v` | no per-section display limits |
+| `--brief` | apply per-section display limits (default: no limits, everything shown) |
 
 Exit status: 0 ok, 1 nothing could be analysed / write failed, 2 bad arguments, 3 `--fail-on` threshold hit.
 

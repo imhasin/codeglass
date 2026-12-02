@@ -22,9 +22,9 @@ DEFAULT_MAX_FILES = 500
 
 EPILOG = """\
 examples:
-  codeglass app.py                      explain a file
+  codeglass app.py                      explain a file (full depth: every section, annotated source, no display limits)
   curl -s http://target/ | codeglass -  explain a page from stdin (language auto-detected)
-  codeglass --annotate exploit.c        source listing with per-line notes
+  codeglass --no-annotate app.py        drop the annotated source listing (shown by default)
   codeglass --sections security,flows src/
   codeglass --json -o report.json page.html
 
@@ -46,7 +46,10 @@ def build_parser() -> argparse.ArgumentParser:
                                         "html, css)")
     p.add_argument("--json", action="store_true", help="print the JSON report (shared finding schema 1.0 + 'analysis')")
     p.add_argument("-o", "--output", help="write the report to this file (created with 0600 permissions)")
-    p.add_argument("-a", "--annotate", action="store_true", help="append an annotated source listing")
+    p.add_argument("-a", "--annotate", dest="annotate", action="store_true", default=True,
+                   help=argparse.SUPPRESS)
+    p.add_argument("--no-annotate", dest="annotate", action="store_false",
+                   help="omit the annotated source listing (included by default)")
     p.add_argument("-s", "--sections", help="comma list of sections: summary,entry,structure,behaviour,flows,web,strings,"
                                             "security,notes,explain")
     p.add_argument("--min-severity", choices=SEVERITIES, default="info", help="hide findings below this severity")
@@ -55,7 +58,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-scansecret", action="store_true", help="use only the built-in secret rules even if "
                                                                 "scansecret-core is installed")
     p.add_argument("--no-color", action="store_true", help="disable ANSI colours (also honours NO_COLOR)")
-    p.add_argument("-v", "--verbose", action="store_true", help="show everything (no per-section limits)")
+    p.add_argument("-v", "--verbose", action="store_true", default=True, help=argparse.SUPPRESS)
+    p.add_argument("--brief", action="store_true",
+                   help="apply per-section display limits (everything is shown by default)")
     p.add_argument("--max-bytes", type=int, default=DEFAULT_MAX_BYTES, help="analyse at most this many bytes per file")
     p.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT, help="parser timeout per unit in seconds")
     p.add_argument("--max-files", type=int, default=DEFAULT_MAX_FILES, help="stop after this many files in a directory walk")
@@ -233,7 +238,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     else:
         use_color = not args.no_color and not args.output and color_default(out)
         style = Style(use_color)
-        parts = [render_text(a, style, sections, args.min_severity, args.annotate, src, args.verbose)
+        parts = [render_text(a, style, sections, args.min_severity, args.annotate, src, not args.brief)
                  for a, src in zip(analyses, sources)]
         text = ("\n" + ("─" * 72) + "\n\n").join(parts)
     if args.output:
