@@ -34,12 +34,38 @@ Data flows (untrusted input → sensitive operation)
 
 ## Install
 
+Install with [pipx](https://pipx.pypa.io/), so codeglass gets its own isolated environment and a `codeglass` command on your PATH:
+
 ```
-pip install .                     # core: tree-sitter + official grammar wheels, no network at runtime
-pip install '.[secrets]'          # + scansecret-core for secret detection (shared engine)
-pip install '.[llm]'              # + anthropic SDK for the optional --explain layer
-pip install -e '.[dev]'           # + pytest
+pipx install git+https://github.com/imhasin/codeglass
 ```
+
+With the optional extras (shared secret engine, and the SDK for `--explain`):
+
+```
+pipx install "codeglass[secrets,llm] @ git+https://github.com/imhasin/codeglass"
+```
+
+Upgrade or remove it:
+
+```
+pipx upgrade codeglass
+pipx uninstall codeglass
+```
+
+From a local checkout:
+
+```
+pipx install .                    # core: tree-sitter + official grammar wheels, no network at runtime
+pipx install -e .                 # editable, for hacking on codeglass itself
+pip install -e '.[dev]'           # in a venv, to run the tests (pytest)
+```
+
+| Extra | Adds |
+|---|---|
+| `secrets` | scansecret-core, the shared secret-detection engine (falls back to built-in rules without it) |
+| `llm` | the anthropic SDK for the optional `--explain` layer |
+| `dev` | pytest |
 
 Python 3.10+. Grammars come from the official `tree-sitter-<lang>` wheels, so parsing never downloads anything.
 
