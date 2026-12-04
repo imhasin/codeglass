@@ -6,6 +6,11 @@ All notable changes to codeglass are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-04
+
+### Changed
+- scansecret-core pinned to the 0.5.0 release commit (`160cb62`) for the `secrets` extra, up from 0.2.0: three releases of new rules, false-positive fixes and VBA macro extraction.
+
 ### Removed
 - The optional online `--explain` layer (and `--ask`, `--model`), the `explain` report section, the
   `llm_explanation` JSON field and the `llm` extra (`anthropic` SDK). codeglass is now offline-only;
@@ -75,6 +80,7 @@ First release.
 - Text report with an annotated source mode, and JSON in the shared finding schema 1.0.
 - Optional `--explain` layer (Anthropic API), off by default, with secret redaction and a size cap.
 
-[Unreleased]: https://github.com/imhasin/codeglass/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/imhasin/codeglass/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/imhasin/codeglass/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/imhasin/codeglass/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/imhasin/codeglass/releases/tag/v0.1.0
