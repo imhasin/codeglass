@@ -1,6 +1,6 @@
 # codeglass
 
-Offline code explainer for CTFs. Point it at a page's source or a tool's code and it tells you what the program is, where execution starts, where untrusted input enters and whether it reaches something dangerous, with line numbers and a fix for every flag. Nothing leaves the machine unless `--explain` is passed.
+Offline code explainer for CTFs. Point it at a page's source or a tool's code and it tells you what the program is, where execution starts, where untrusted input enters and whether it reaches something dangerous, with line numbers and a fix for every flag. Fully offline: nothing leaves the machine.
 
 **Docs: https://imhasin.github.io/codeglass/** · [Changelog](CHANGELOG.md)
 
@@ -10,10 +10,10 @@ Offline code explainer for CTFs. Point it at a page's source or a tool's code an
 pipx install git+https://github.com/imhasin/codeglass
 ```
 
-With the optional extras (the shared scansecret-core secret engine, and the SDK for `--explain`):
+With the optional shared scansecret-core secret engine:
 
 ```
-pipx install "codeglass[secrets,llm] @ git+https://github.com/imhasin/codeglass"
+pipx install "codeglass[secrets] @ git+https://github.com/imhasin/codeglass"
 ```
 
 Python 3.10+. Grammars come from the official `tree-sitter-<lang>` wheels, so parsing never downloads anything. `pipx upgrade codeglass` / `pipx uninstall codeglass` to update or remove.
@@ -25,7 +25,7 @@ Point `codeglass` at a file, a directory or stdin (`-`). It prints a report with
 | Flag | What it does |
 |---|---|
 | `-l`, `--lang LANG` | Force the language instead of detecting it |
-| `-s`, `--sections LIST` | Only print these sections (`summary,entry,structure,behaviour,flows,web,strings,security,notes,explain`) |
+| `-s`, `--sections LIST` | Only print these sections (`summary,entry,structure,behaviour,flows,web,strings,security,notes`) |
 | `--brief` | Apply per-section display limits for a shorter read |
 | `--no-annotate` | Drop the annotated source listing |
 | `--min-severity LEVEL` | Hide findings below `critical`, `high`, `medium`, `low` or `info` |
@@ -34,7 +34,6 @@ Point `codeglass` at a file, a directory or stdin (`-`). It prints a report with
 | `-o`, `--output FILE` | Write the report to FILE (mode 0600) instead of stdout |
 | `--reveal` | Show detected secret values unmasked |
 | `--list-languages`, `--list-rules [LANG]` | List supported languages / API rules and exit |
-| `--explain`, `--ask Q` | Optional: send the code to Anthropic's API for a prose walkthrough (off by default) |
 
 ```
 codeglass app.py                         # explain one file
@@ -57,7 +56,7 @@ Semgrep, CodeQL and Bandit are built for repositories: they want a project, a bu
 
 ## Documentation
 
-The [docs site](https://imhasin.github.io/codeglass/) has the [manual](https://imhasin.github.io/codeglass/manual/) (every option, sections, exit codes, languages), [how it works](https://imhasin.github.io/codeglass/how-it-works/) (pipeline, JSON output, `--explain`), [scope and safety](https://imhasin.github.io/codeglass/scope/) and [development](https://imhasin.github.io/codeglass/development/) notes. Sources are in [`docs/`](docs/).
+The [docs site](https://imhasin.github.io/codeglass/) has the [manual](https://imhasin.github.io/codeglass/manual/) (every option, sections, exit codes, languages), [how it works](https://imhasin.github.io/codeglass/how-it-works/) (pipeline, JSON output), [scope and safety](https://imhasin.github.io/codeglass/scope/) and [development](https://imhasin.github.io/codeglass/development/) notes. Sources are in [`docs/`](docs/).
 
 ## License
 

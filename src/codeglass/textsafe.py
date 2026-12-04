@@ -1,5 +1,5 @@
 """Helpers for showing untrusted text (the analysed code itself, decoded
-strings, LLM output) on a terminal or in a report without letting it inject
+strings) on a terminal or in a report without letting it inject
 terminal escape sequences or visually reorder text."""
 
 from __future__ import annotations

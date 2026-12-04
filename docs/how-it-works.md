@@ -31,6 +31,6 @@
 }
 ```
 
-## The optional `--explain` layer
+## Network access
 
-Off by default. With `--explain`, codeglass **sends the code and its offline report to Anthropic's API** and adds a prose walkthrough (`--ask "question"` to focus it, `--model` to pick the model; default `claude-opus-5-5`). It prints a warning to stderr first, reads the key only from `ANTHROPIC_API_KEY` (never from the command line), replaces every secret value the scanner found with a placeholder before sending, and refuses inputs over 400 KB instead of silently truncating them. Without `--explain`, no code path opens a network connection (a test enforces this).
+None. codeglass is fully offline: no code path opens a network connection (a test enforces this), and grammars ship as wheels so parsing never downloads anything.

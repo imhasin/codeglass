@@ -6,6 +6,11 @@ All notable changes to codeglass are documented here. The format follows
 
 ## [Unreleased]
 
+### Removed
+- The optional online `--explain` layer (and `--ask`, `--model`), the `explain` report section, the
+  `llm_explanation` JSON field and the `llm` extra (`anthropic` SDK). codeglass is now offline-only;
+  every offline analysis feature is unchanged.
+
 ### Added
 - PHP support (`.php`/`.phtml`/`.inc` ...): superglobals (`$_GET`/`$_POST`/`$_REQUEST`/`$_COOKIE`/`$_FILES`/`$_SERVER`
   headers) as untrusted sources, and PHP-specific sinks and checks — file inclusion (LFI/RFI), command execution,

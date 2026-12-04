@@ -33,7 +33,7 @@ codeglass -V
 | `--json` | off | Print the JSON report instead of text (see [How it works](how-it-works.md#json-output)). |
 | `-o`, `--output FILE` | stdout | Write the report to FILE, created `0600`, refusing to follow a symlink at that path. Colour is off when writing to a file. A "report written" notice goes to stderr. |
 | `--no-annotate` | annotate on | Omit the source listing with notes under each line (the listing prints the input verbatim, cleaned of control characters). `-a/--annotate` is a hidden no-op kept for compatibility. |
-| `-s`, `--sections LIST` | all | Comma list of sections to print: `summary`, `entry`, `structure`, `behaviour`, `flows`, `web`, `strings`, `security`, `notes`, `explain`. Aliases: behavior, behaviors, behaviours, entries, outline, findings (= security), flow, string, llm (= explain). An unknown name exits 2. Text output only; `--json` always includes everything. |
+| `-s`, `--sections LIST` | all | Comma list of sections to print: `summary`, `entry`, `structure`, `behaviour`, `flows`, `web`, `strings`, `security`, `notes`. Aliases: behavior, behaviors, behaviours, entries, outline, findings (= security), flow, string. An unknown name exits 2. Text output only; `--json` always includes everything. |
 | `--min-severity LEVEL` | `info` | Hide findings below LEVEL. Levels, highest first: `critical`, `high`, `medium`, `low`, `info`. |
 | `--fail-on LEVEL` | off | Exit with status 3 if any finding is at or above LEVEL (same levels). Checked against all findings, regardless of `--min-severity`. |
 | `--reveal` | off | Do not mask detected secrets or compared literals. |
@@ -49,18 +49,6 @@ codeglass -V
 
 `--max-bytes`, `--timeout` and `--max-files` must be positive, otherwise exit 2.
 
-### Optional LLM layer
-
-Off by default. These are the only options that send anything off the machine.
-
-| Option | Default | Meaning |
-|---|---|---|
-| `--explain` | off | Also send the code and the offline report to Anthropic's API and add a prose walkthrough (the `explain` section). Prints a warning to stderr first. Needs `ANTHROPIC_API_KEY` and the `llm` extra. Detected secret values are replaced with placeholders before sending; inputs over 400 KB are refused rather than truncated. If the call fails, the error goes to stderr and the offline report is still printed. |
-| `--ask QUESTION` | none | With `--explain`: focus the walkthrough on a specific question. |
-| `--model ID` | `claude-opus-5-5` | With `--explain`: model id. |
-
-`--ask` or `--model` without `--explain` exits 2.
-
 ## Sections
 
 | Section | Contents |
@@ -74,13 +62,11 @@ Off by default. These are the only options that send anything off the machine.
 | `strings` | decoded strings (base64, hex, percent-encoding, char codes, JWTs), flag-format strings, comments |
 | `security` | findings with severity and a fix |
 | `notes` | parse and analysis notes (parse errors, timeouts, truncation) |
-| `explain` | the `--explain` prose, when requested |
 
 ## Environment variables
 
 | Variable | Effect |
 |---|---|
-| `ANTHROPIC_API_KEY` | API key for `--explain`; read only from the environment, never from the command line |
 | `NO_COLOR` | any non-empty value disables colour |
 | `FORCE_COLOR` | any non-empty value forces colour when stdout is not a terminal (`NO_COLOR` and `--no-color` win; colour is always off with `-o`) |
 
@@ -102,9 +88,9 @@ Text is the default: one report per file with the selected sections, severity-co
 
 | Code | Meaning |
 |---|---|
-| 0 | at least one input was analysed (also for `--list-*`, `--version`, a broken pipe, and a failed `--explain` call) |
+| 0 | at least one input was analysed (also for `--list-*`, `--version`, and a broken pipe) |
 | 1 | nothing could be analysed (missing or unreadable inputs), or the `-o` file could not be written |
-| 2 | bad arguments: no input on a terminal, non-positive limits, unknown section, `--ask`/`--model` without `--explain`, or a usage error |
+| 2 | bad arguments: no input on a terminal, non-positive limits, unknown section, or a usage error (including the removed `--explain`/`--ask`/`--model` flags) |
 | 3 | `--fail-on` threshold reached |
 
 ## Languages

@@ -29,9 +29,8 @@ examples:
   codeglass --json -o report.json page.html
 
 privacy:
-  Analysis is fully offline. Nothing leaves this machine unless you pass
-  --explain, which SENDS THE CODE to Anthropic's API (key from the
-  ANTHROPIC_API_KEY environment variable; detected secrets are redacted).
+  Analysis is fully offline. Nothing leaves this machine and no code path
+  opens a network connection.
 """
 
 
@@ -51,7 +50,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-annotate", dest="annotate", action="store_false",
                    help="omit the annotated source listing (included by default)")
     p.add_argument("-s", "--sections", help="comma list of sections: summary,entry,structure,behaviour,flows,web,strings,"
-                                            "security,notes,explain")
+                                            "security,notes")
     p.add_argument("--min-severity", choices=SEVERITIES, default="info", help="hide findings below this severity")
     p.add_argument("--fail-on", choices=SEVERITIES, help="exit with status 3 if any finding is at or above this severity")
     p.add_argument("--reveal", action="store_true", help="show detected secret values and compared literals unmasked")
@@ -66,12 +65,6 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--max-files", type=int, default=DEFAULT_MAX_FILES, help="stop after this many files in a directory walk")
     p.add_argument("--list-languages", action="store_true", help="list supported languages and exit")
     p.add_argument("--list-rules", nargs="?", const="all", metavar="LANG", help="list API rules (optionally for one language)")
-    g = p.add_argument_group("optional LLM layer (OFF by default; sends code off this machine)")
-    g.add_argument("--explain", action="store_true",
-                   help="ALSO send the code and offline report to Anthropic's API for a prose explanation. "
-                        "This uploads the code. Needs ANTHROPIC_API_KEY and 'pip install codeglass[llm]'.")
-    g.add_argument("--ask", metavar="QUESTION", help="with --explain: a specific question about the code")
-    g.add_argument("--model", default=None, help="with --explain: model id (default claude-opus-5-5)")
     p.add_argument("-V", "--version", action="version", version=f"codeglass {__version__}")
     return p
 
@@ -194,13 +187,6 @@ def main(argv: Optional[List[str]] = None) -> int:
     except ValueError as e:
         sys.stderr.write(f"codeglass: {e}\n")
         return 2
-    if (args.ask or args.model) and not args.explain:
-        sys.stderr.write("codeglass: --ask/--model only apply together with --explain\n")
-        return 2
-    if args.explain:
-        from .llm import WARNING
-
-        sys.stderr.write(WARNING + "\n")
     opts = Options(lang=args.lang, timeout=args.timeout, reveal=args.reveal, use_scansecret=not args.no_scansecret,
                    max_bytes=args.max_bytes)
     analyzer = Analyzer(opts)
@@ -222,14 +208,6 @@ def main(argv: Optional[List[str]] = None) -> int:
         except Exception as e:  # one hostile file must not abort a directory run
             errors.append(f"{display}: internal error while analysing ({type(e).__name__}); please report it")
             continue
-        if args.explain:
-            from .llm import DEFAULT_MODEL, ExplainError, explain
-
-            try:
-                a.llm_explanation = explain(a, data[:args.max_bytes].decode("utf-8", "replace"),
-                                            model=args.model or DEFAULT_MODEL, question=args.ask)
-            except ExplainError as e:
-                errors.append(f"--explain: {e}")
         analyses.append(a)
         sources.append(data[:args.max_bytes])
     if args.json:

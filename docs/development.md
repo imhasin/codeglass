@@ -2,7 +2,7 @@
 
 ```
 pip install -e '.[dev]'
-pytest                                   # unit, golden, CLI, LLM (mocked) and adversarial/fuzz tests
+pytest                                   # unit, golden, CLI and adversarial/fuzz tests
 UPDATE_GOLDEN=1 pytest tests/test_golden.py   # regenerate golden files after an intentional change; review the diff
 ```
 
