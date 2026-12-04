@@ -19,9 +19,9 @@ from .textsafe import clean, short
 
 SCHEMA_VERSION = "1.0"
 TOOL = "codeglass"
-ALL_SECTIONS = ("summary", "entry", "structure", "behaviour", "flows", "web", "strings", "security", "notes", "explain")
+ALL_SECTIONS = ("summary", "entry", "structure", "behaviour", "flows", "web", "strings", "security", "notes")
 SECTION_ALIASES = {"behavior": "behaviour", "behaviors": "behaviour", "behaviours": "behaviour", "entries": "entry",
-                   "outline": "entry", "findings": "security", "flow": "flows", "string": "strings", "llm": "explain"}
+                   "outline": "entry", "findings": "security", "flow": "flows", "string": "strings"}
 
 SEV_COLOR = {"critical": "1;97;41", "high": "1;31", "medium": "33", "low": "36", "info": "2"}
 
@@ -180,12 +180,6 @@ def render_text(a: Analysis, style: Style, sections: List[str], min_severity: st
                 _w(L, f"      {clean(f.description)}")
             if f.recommendation:
                 _w(L, S.c("32", f"      Fix: {clean(f.recommendation)}"))
-        _w(L)
-
-    if "explain" in sections and a.llm_explanation:
-        _w(L, S.h2("LLM explanation (--explain; generated off-machine, may be wrong)"))
-        for line in clean(a.llm_explanation, keep_newlines=True).split("\n"):
-            _w(L, "  " + line)
         _w(L)
 
     if "notes" in sections and (a.notes or a.embedded):

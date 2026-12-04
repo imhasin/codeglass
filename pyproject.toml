@@ -37,7 +37,6 @@ dependencies = [
 
 [project.optional-dependencies]
 secrets = ["scansecret-core @ git+https://github.com/imhasin/scansecret-core.git@v0.2.0"]
-llm = ["anthropic>=2.15.0"]
 dev = ["pytest>=9.2.0"]
 
 [project.scripts]

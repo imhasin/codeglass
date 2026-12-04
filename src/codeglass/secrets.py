@@ -10,8 +10,7 @@ Two layers:
   extractor already found.
 
 Values are masked in every output unless the operator passes ``--reveal``.
-Raw values are kept only in memory (never serialised) so the opt-in LLM
-layer can redact them before anything leaves the machine.
+Raw values are kept only in memory and are never serialised.
 """
 
 from __future__ import annotations

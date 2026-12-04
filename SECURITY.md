@@ -13,8 +13,7 @@ codeglass parses untrusted code by design, so the following are in scope:
 - anything that executes, imports or evaluates the analysed code
 - path traversal or symlink issues when reading inputs or writing reports
 - secrets leaking into output despite masking (without `--reveal`)
-- the `--explain` layer sending data when it was not requested, or sending
-  unredacted secrets
+- any network connection (codeglass is offline-only)
 
 ## Supported versions
 

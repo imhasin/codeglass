@@ -10,7 +10,7 @@ Offline code explainer for CTFs. Paste a page's source or a tool's code and get:
 - decoded strings (base64, hex, percent-encoding, char codes, JWTs), flag-format strings and comments worth reading
 - security flags, kept apart from the explanation, each with a fix
 
-Everything runs locally. Nothing leaves the machine unless `--explain` is passed.
+Everything runs locally. Nothing leaves the machine and no code path opens a network connection.
 
 ```
 $ codeglass flask_app.py -s summary,flows
@@ -40,10 +40,10 @@ Install with [pipx](https://pipx.pypa.io/), so codeglass gets its own isolated e
 pipx install git+https://github.com/imhasin/codeglass
 ```
 
-With the optional extras (shared secret engine, and the SDK for `--explain`):
+With the optional shared secret engine:
 
 ```
-pipx install "codeglass[secrets,llm] @ git+https://github.com/imhasin/codeglass"
+pipx install "codeglass[secrets] @ git+https://github.com/imhasin/codeglass"
 ```
 
 Upgrade or remove it:
@@ -64,7 +64,6 @@ pip install -e '.[dev]'           # in a venv, to run the tests (pytest)
 | Extra | Adds |
 |---|---|
 | `secrets` | scansecret-core, the shared secret-detection engine (falls back to built-in rules without it) |
-| `llm` | the anthropic SDK for the optional `--explain` layer |
 | `dev` | pytest |
 
 Python 3.10+. Grammars come from the official `tree-sitter-<lang>` wheels, so parsing never downloads anything.
@@ -72,7 +71,7 @@ Python 3.10+. Grammars come from the official `tree-sitter-<lang>` wheels, so pa
 ## Where to go next
 
 - [Manual](manual.md): every option, the report sections, exit codes and supported languages.
-- [How it works](how-it-works.md): the analysis pipeline, JSON output and the optional `--explain` layer.
+- [How it works](how-it-works.md): the analysis pipeline, and JSON output.
 - [Scope and safety](scope.md): what codeglass does not do, and how it treats hostile input.
 - [Development](development.md): tests, golden files and adding a language.
 - [Changelog](https://github.com/imhasin/codeglass/blob/main/CHANGELOG.md): every release and what changed.

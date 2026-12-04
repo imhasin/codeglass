@@ -84,11 +84,24 @@ def test_fail_on_exit_code(capsys):
 
 def test_bad_arguments(capsys):
     assert cli.main([SAMPLE, "--sections", "bogus"]) == 2
-    assert cli.main([SAMPLE, "--ask", "why?"]) == 2
     assert cli.main([SAMPLE, "--timeout", "0"]) == 2
     assert cli.main(["/nonexistent/file.py"]) == 1
     err = capsys.readouterr().err
-    assert "unknown section" in err and "only apply together with --explain" in err
+    assert "unknown section" in err
+
+
+@pytest.mark.parametrize("flag", [["--explain"], ["--ask", "why?"], ["--model", "x"]])
+def test_removed_online_flags_are_rejected(flag, capsys):
+    with pytest.raises(SystemExit) as e:
+        cli.main([SAMPLE, *flag])
+    assert e.value.code == 2
+    capsys.readouterr()
+
+
+def test_explain_section_removed(capsys):
+    assert cli.main([SAMPLE, "-s", "explain"]) == 2
+    assert cli.main([SAMPLE, "-s", "llm"]) == 2
+    assert "unknown section" in capsys.readouterr().err
 
 
 def test_list_commands(capsys):
@@ -99,11 +112,12 @@ def test_list_commands(capsys):
     assert "go.exec-command" in capsys.readouterr().out
 
 
-def test_explain_help_warns_about_upload(capsys):
+def test_help_is_offline_only(capsys):
     with pytest.raises(SystemExit):
         cli.main(["--help"])
     out = capsys.readouterr().out
-    assert "SENDS THE CODE" in out and "OFF by default" in out
+    assert "fully offline" in out
+    assert "--explain" not in out and "Anthropic" not in out and "API_KEY" not in out
 
 
 def test_default_run_makes_no_network_calls(monkeypatch, capsys):
@@ -118,12 +132,12 @@ def test_default_run_makes_no_network_calls(monkeypatch, capsys):
     capsys.readouterr()
 
 
-def test_explain_without_sdk_fails_gracefully(monkeypatch, capsys):
-    monkeypatch.setitem(sys.modules, "anthropic", None)
-    code = cli.main([SAMPLE, "--explain", "--no-color", "-s", "summary"])
-    err = capsys.readouterr().err
-    assert code == 0
-    assert "sends the analysed code" in err and "not installed" in err
+def test_no_llm_module_or_sdk_import(monkeypatch, capsys):
+    import importlib.util
+    monkeypatch.setitem(sys.modules, "anthropic", None)  # any import attempt would raise
+    assert importlib.util.find_spec("codeglass.llm") is None
+    assert cli.main([SAMPLE, "--json"]) == 0
+    assert "llm_explanation" not in capsys.readouterr().out
 
 
 def test_default_is_full_depth(tmp_path, capsys):

@@ -384,7 +384,6 @@ class Analysis:
     outline: List[str] = field(default_factory=list)
     notes: List[str] = field(default_factory=list)
     embedded: List[str] = field(default_factory=list)
-    llm_explanation: Optional[str] = None
 
     def to_dict(self) -> dict:
         return {
@@ -412,5 +411,4 @@ class Analysis:
             "trust_boundaries": self.trust_boundaries,
             "embedded_units": self.embedded,
             "notes": self.notes,
-            "llm_explanation": self.llm_explanation,
         }
