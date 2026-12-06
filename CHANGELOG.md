@@ -6,6 +6,12 @@ All notable changes to codeglass are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- A `scheme://user:password@host` URL no longer has its password repeated unmasked in the strings
+  section as an e-mail address.
+- Unclosed call chains in broken code (`f(f(f(...`) no longer cause quadratic work in call recovery;
+  a 20,000-deep PHP sample dropped from about 54 s to 3 s.
+
 ## [0.3.0] - 2026-12-04
 
 ### Changed

@@ -205,3 +205,10 @@ def test_secret_and_string_regexes_are_linear_on_hostile_lines():
         find_flags(line)
         StringCollector().literal(line, 1)
         assert time.monotonic() - t < 3.0, line[:20]
+
+
+def test_unclosed_call_chain_is_not_quadratic(analyze):
+    src = b"<?php " + b"f(" * 20000 + b"); "
+    t = time.perf_counter()
+    analyze(src, path="x.php")
+    assert time.perf_counter() - t < 10

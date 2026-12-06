@@ -35,6 +35,11 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install pipx
+      # runner image sets PIPX_HOME=/opt/pipx, which a pip-installed pipx can't write to
+      - run: |
+          echo "PIPX_HOME=$RUNNER_TEMP/pipx" >> "$GITHUB_ENV"
+          echo "PIPX_BIN_DIR=$RUNNER_TEMP/pipx/bin" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/pipx/bin" >> "$GITHUB_PATH"
       - run: python -m pipx install .
       - run: codeglass --version
       - run: codeglass --no-color tests/samples/flask_app.py
