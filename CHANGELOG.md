@@ -6,6 +6,10 @@ All notable changes to codeglass are documented here. The format follows
 
 ## [Unreleased]
 
+### Security
+- scansecret-core pinned to `41d3980`: fixes quadratic-time regexes in PDF, OOXML and XMP
+  extraction, so a crafted document can no longer stall a scan worker for hours.
+
 ### Fixed
 - A `scheme://user:password@host` URL no longer has its password repeated unmasked in the strings
   section as an e-mail address.
