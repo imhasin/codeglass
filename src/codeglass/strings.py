@@ -248,7 +248,12 @@ class StringCollector:
                     self.add("ip", ip, line, "private/loopback address" if ip.startswith(PRIVATE_NETS) or
                              ip.startswith("172.") and 16 <= int(octs[1]) <= 31 else "")
         if "@" in s:
+            # userinfo of a credentialed URL (scheme://user:pass@host) also looks like an email
+            # address; it is reported (masked) as a URL, so don't repeat the password here.
+            cred_spans = [m.span() for m in _URL_RE.finditer(s) if _has_url_password(m.group(0))]
             for m in _EMAIL_RE.finditer(s):
+                if any(a <= m.start() < b for a, b in cred_spans):
+                    continue
                 self.add("email", m.group(0), line)
         if "eyJ" in s:
             for m in _JWT_RE.finditer(s):
@@ -347,6 +352,12 @@ def _tokens(text: str) -> List[str]:
         if len(out) >= 50:
             break
     return out
+
+
+def _has_url_password(u: str) -> bool:
+    """True for scheme://user:pass@host URLs."""
+    authority = u.split("//", 1)[1].split("/", 1)[0] if "//" in u else ""
+    return "@" in authority and ":" in authority.rsplit("@", 1)[0]
 
 
 def _url_note(u: str) -> str:

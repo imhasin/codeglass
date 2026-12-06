@@ -20,6 +20,7 @@ from .rules.base import ApiRule, CallView, KVRule, LanguageRules, MemberRule, no
 QUALIFIED_LANGS = ("csharp", "rust", "cpp")
 MAX_NODES = 1_500_000
 MAX_CALLS = 200_000
+RECOVER_SCAN = 64  # siblings inspected for the arguments of a call recovered from an ERROR node
 MAX_MEMBERS = 300_000
 MAX_STRINGS = 50_000
 MAX_COMMENTS = 5_000
@@ -439,6 +440,9 @@ class Extractor:
         spec = self.spec
         kids = err.children
         for i in range(len(kids) - 1):
+            if len(self.calls) >= MAX_CALLS:
+                self.truncated = True
+                return
             a, b = kids[i], kids[i + 1]
             if b.type != "(" or b.is_named:
                 continue
@@ -450,7 +454,9 @@ class Extractor:
             if not raw or a.id in self.calls_by_id:
                 continue
             args = []
-            for c in kids[i + 2:]:
+            # Bounded look-ahead: an unclosed `f(f(f(...` would otherwise rescan the rest of
+            # the ERROR node for every call (quadratic).
+            for c in kids[i + 2:i + 2 + RECOVER_SCAN]:
                 if c.type == ")":
                     break
                 if c.is_named and c.type not in spec.comment_types:

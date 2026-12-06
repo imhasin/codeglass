@@ -89,3 +89,12 @@ def test_no_catastrophic_backtracking(hostile):
     c.literal(hostile, 1)
     c.comment(hostile, 1)
     assert time.perf_counter() - t < 1.0
+
+
+def test_url_password_not_repeated_as_email():
+    c = StringCollector()
+    c.literal("postgres://admin:S3cretP4ssw0rd@db.example.com/x", 1)
+    c.literal("see http://h:80/a@b.com or mail me@example.com", 2)
+    emails = {v for k, v in kinds(c) if k == "email"}
+    assert "S3cretP4ssw0rd@db.example.com" not in emails
+    assert {"a@b.com", "me@example.com"} <= emails
