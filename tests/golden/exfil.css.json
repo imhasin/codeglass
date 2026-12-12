@@ -1,0 +1,25 @@
+{
+  "behaviours": [],
+  "entry_points": [],
+  "findings": [
+    "medium:css-attribute-exfil@3",
+    "medium:css-attribute-exfil@4"
+  ],
+  "flows": [],
+  "functions": [],
+  "imports": [],
+  "language": "css",
+  "parse_status": "clean",
+  "program_kind": [],
+  "routes": [],
+  "strings": [
+    "encoded@6:ZmxhZ3tjc3NfZmxhZ30=",
+    "flag@6:flag{css_flag}",
+    "url@2:https://static.example.com/base.css",
+    "url@3:https://collector.example/leak?c=a",
+    "url@4:https://collector.example/leak?c=b"
+  ],
+  "web_keys": [
+    "css"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "behaviours": [
+    "10:sh.eval",
+    "14:sh.chmod",
+    "17:sh.download",
+    "18:sh.sql",
+    "4:sh.archive",
+    "6:sh.read",
+    "7:sh.fs-write"
+  ],
+  "entry_points": [
+    "top-level script commands (run top to bottom)"
+  ],
+  "findings": [
+    "high:api-sql@18",
+    "high:sh-glob-compare@9",
+    "high:sh-wildcard@4",
+    "low:sh-relative-path@4",
+    "medium:api-privilege@14",
+    "medium:sh-pipe-shell@17",
+    "medium:taint-code@10",
+    "medium:taint-path@7"
+  ],
+  "flows": [
+    "argv@10 -> code@10 (sh.eval)",
+    "stdin@7 -> path@7 (sh.fs-write)"
+  ],
+  "functions": [],
+  "imports": [],
+  "language": "bash",
+  "parse_status": "clean",
+  "program_kind": [
+    "shell script (what it can do depends on who runs it: a root cron job, a sudo rule, a SUID wrapper)"
+  ],
+  "routes": [],
+  "strings": [],
+  "web_keys": [
+    "inputs",
+    "requests"
+  ]
+}

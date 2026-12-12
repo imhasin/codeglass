@@ -1,0 +1,45 @@
+{
+  "behaviours": [
+    "11:c.strcmp",
+    "16:c.gets",
+    "17:c.printf",
+    "26:c.snprintf",
+    "27:c.system",
+    "7:c.system"
+  ],
+  "entry_points": [
+    "main() \u2014 program entry point (main) (line 20)"
+  ],
+  "findings": [
+    "high:api-input@16",
+    "medium:hardcoded-comparison@11",
+    "medium:taint-command@27",
+    "medium:taint-format@17"
+  ],
+  "flows": [
+    "argv@20 -> command@27 (c.system)",
+    "stdin@16 -> format@17 (c.printf)"
+  ],
+  "functions": [
+    "check",
+    "main",
+    "vuln",
+    "win"
+  ],
+  "imports": [
+    "stdio.h",
+    "stdlib.h",
+    "string.h",
+    "unistd.h"
+  ],
+  "language": "c",
+  "parse_status": "clean",
+  "program_kind": [
+    "command-line tool"
+  ],
+  "routes": [],
+  "strings": [],
+  "web_keys": [
+    "inputs"
+  ]
+}

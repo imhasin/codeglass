@@ -1,0 +1,55 @@
+{
+  "behaviours": [
+    "15:rs.fs-read",
+    "15:rs.stream-read",
+    "16:rs.html-response",
+    "30:rs.server",
+    "8:rs.command-arg",
+    "8:rs.command-new",
+    "8:rs.command-run",
+    "9:rs.html-response"
+  ],
+  "entry_points": [
+    "run() \u2014 HTTP route handler [GET /run/{cmd}] (line 6)",
+    "read() \u2014 HTTP route handler [GET /read] (line 13)",
+    "main() \u2014 program entry point (main) (line 28)"
+  ],
+  "findings": [
+    "critical:taint-command@8",
+    "high:taint-path@15",
+    "info:rust-unsafe@24",
+    "low:taint-xss@16",
+    "medium:taint-xss@9"
+  ],
+  "flows": [
+    "file@15 -> xss@16 (rs.html-response)",
+    "http@13 -> path@15 (rs.fs-read)",
+    "http@6 -> command@8 (rs.command-arg)",
+    "http@6 -> xss@9 (rs.html-response)"
+  ],
+  "functions": [
+    "checksum",
+    "main",
+    "main.<callback:HttpServer.new>",
+    "read",
+    "run"
+  ],
+  "imports": [
+    "actix_web::{get, web, App, HttpResponse, HttpServer}",
+    "std::fs",
+    "std::process::Command"
+  ],
+  "language": "rust",
+  "parse_status": "clean",
+  "program_kind": [
+    "web server / API (actix-web) with 2 routes"
+  ],
+  "routes": [
+    "GET /read -> read",
+    "GET /run/{cmd} -> run"
+  ],
+  "strings": [],
+  "web_keys": [
+    "inputs"
+  ]
+}

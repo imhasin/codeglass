@@ -1,0 +1,42 @@
+{
+  "behaviours": [
+    "14:js.hash",
+    "18:js.math-random",
+    "9:js.cp-exec"
+  ],
+  "entry_points": [
+    "ToolsController.dig() \u2014 HTTP route handler [GET /tools/dig/:host] (line 8)",
+    "ToolsController.hash() \u2014 HTTP route handler [GET /tools/hash] (line 13)",
+    "top-level code runs on load/import (3 calls)"
+  ],
+  "findings": [
+    "critical:taint-command@9",
+    "low:api-crypto@14"
+  ],
+  "flows": [
+    "http@8 -> command@9 (js.cp-exec)"
+  ],
+  "functions": [
+    "ToolsController.dig",
+    "ToolsController.hash",
+    "ToolsController.token"
+  ],
+  "imports": [
+    "@nestjs/common",
+    "child_process",
+    "crypto"
+  ],
+  "language": "typescript",
+  "parse_status": "clean",
+  "program_kind": [
+    "web server / API (NestJS) with 2 routes"
+  ],
+  "routes": [
+    "GET /tools/dig/:host -> ToolsController.dig",
+    "GET /tools/hash -> ToolsController.hash"
+  ],
+  "strings": [],
+  "web_keys": [
+    "inputs"
+  ]
+}

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Portal</title>
+  <script src="https://cdn.example.com/jquery.min.js"></script>
+</head>
+<body>
+  <!-- old endpoint, remove later: /api/v1/debug?token=ZmxhZ3tjb21tZW50X2ZsYWd9 -->
+  <form id="login" action="/auth" method="POST">
+    <input type="hidden" name="role" value="guest">
+    <input name="user"><input type="password" name="pass" id="pass">
+  </form>
+  <button onclick="checkPin(document.getElementById('pin').value)">Unlock</button>
+  <a href="javascript:void(0)">noop</a>
+  <div id="out"></div>
+  <script>
+    function checkPin(pin) {
+      if (pin == "4815162342") {
+        document.getElementById("out").innerHTML = "Welcome " + new URLSearchParams(location.search).get("name");
+      }
+    }
+    const params = new URLSearchParams(window.location.hash.substring(1));
+    $("#out").html(params.get("msg"));
+    window.addEventListener("message", function (ev) {
+      if (ev.origin !== "https://portal.example.com") return;
+      eval(ev.data.code);
+    });
+    fetch("/api/v2/profile", { method: "POST", credentials: "include" });
+    localStorage.setItem("isAdmin", "false");
+  </script>
+</body>
+</html>

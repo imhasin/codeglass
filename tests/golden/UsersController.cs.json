@@ -1,0 +1,73 @@
+{
+  "behaviours": [
+    "19:cs.sql-conn",
+    "20:cs.sql-command",
+    "27:cs.psi",
+    "29:cs.process-start",
+    "36:cs.binaryformatter",
+    "37:cs.deserialize",
+    "37:cs.request",
+    "37:cs.request-indexer",
+    "44:cs.file-read",
+    "44:cs.path-combine",
+    "44:cs.response-write"
+  ],
+  "entry_points": [
+    "UsersController.Get() \u2014 HTTP route handler [GET /api/users/{id}] (line 16)",
+    "UsersController.Run() \u2014 HTTP route handler [POST /api/users/run] (line 24)",
+    "UsersController.Restore() \u2014 HTTP route handler [POST /api/users/restore] (line 33)",
+    "UsersController.File() \u2014 HTTP route handler [GET /api/users/file] (line 41)"
+  ],
+  "findings": [
+    "critical:taint-command@27",
+    "critical:taint-deserialize@37",
+    "critical:taint-sql@20",
+    "high:api-deserialize@36",
+    "high:secret@14",
+    "high:taint-command@29",
+    "high:taint-path@44",
+    "medium:taint-xss@44"
+  ],
+  "flows": [
+    "file@44 -> xss@44 (cs.response-write)",
+    "http@16 -> sql@20 (cs.sql-command)",
+    "http@24 -> command@27 (cs.psi)",
+    "http@24 -> command@29 (cs.process-start)",
+    "http@37 -> deserialize@37 (cs.deserialize)",
+    "http@41 -> path@44 (cs.file-read)"
+  ],
+  "functions": [
+    "UsersController.File",
+    "UsersController.Get",
+    "UsersController.Restore",
+    "UsersController.Run"
+  ],
+  "imports": [
+    "Microsoft.AspNetCore.Mvc",
+    "System",
+    "System.Data.SqlClient",
+    "System.Diagnostics",
+    "System.IO",
+    "System.Runtime.Serialization.Formatters.Binary"
+  ],
+  "language": "csharp",
+  "parse_status": "clean",
+  "program_kind": [
+    "web server / API (ASP.NET) with 4 routes"
+  ],
+  "routes": [
+    "GET /api/users/file -> UsersController.File",
+    "GET /api/users/{id} -> UsersController.Get",
+    "POST /api/users/restore -> UsersController.Restore",
+    "POST /api/users/run -> UsersController.Run"
+  ],
+  "strings": [
+    "command@27:cmd.exe",
+    "endpoint@11:api/[controller]",
+    "path@44:/srv/files",
+    "sql@20:SELECT * FROM Users WHERE Id = '"
+  ],
+  "web_keys": [
+    "inputs"
+  ]
+}

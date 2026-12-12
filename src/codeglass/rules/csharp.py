@@ -1,0 +1,276 @@
+"""C# / .NET rule pack."""
+
+from __future__ import annotations
+
+from typing import Optional
+
+from .base import ApiRule, CallView, ImportHint, KVRule, LanguageRules, MemberRule, ParamSourceRule
+from .common import COMMON_KV
+
+R = ApiRule
+M = MemberRule
+
+
+def _process_start(cv: CallView) -> Optional[dict]:
+    if cv.mentions_shell():
+        return {"severity": "critical", "note": "runs a shell (cmd.exe / powershell) with a command line"}
+    return {"severity": "high"}
+
+
+def _invoke_method(cv: CallView) -> Optional[dict]:
+    if (cv.arg(0) or "").lower() == "create":
+        return None
+    return {"skip": True}
+
+
+API = [
+    # --- process execution --------------------------------------------------------------
+    R("cs.process-start", ("*.Process.Start", "Process.Start"), "exec", "starts a process", sink="command", severity="high",
+      check=_process_start),
+    R("cs.psi", ("*.ProcessStartInfo", "ProcessStartInfo"), "exec", "describes a process to start", sink="command", severity="high",
+      check=_process_start),
+    R("cs.process", ("Process", "*.Diagnostics.Process"), "exec", "creates a Process object"),
+    R("cs.process-info", ("Process.GetProcesses", "Process.GetProcessesByName", "Process.GetProcessById", "Process.GetCurrentProcess"),
+      "recon", "lists / looks up running processes"),
+    R("cs.powershell", ("PowerShell.Create", "*.PowerShell.Create", "RunspaceFactory.CreateRunspace", "*.CreatePipeline"),
+      "exec", "hosts a PowerShell runspace inside the program"),
+    R("cs.ps-script", ("*.AddScript", "*.AddCommand"), "exec", "adds a PowerShell script / command to run", sink="command",
+      sink_args=(0,), severity="critical", confidence=0.8),
+    R("cs.vb-shell", ("Interaction.Shell", "*.VisualBasic.Interaction.Shell"), "exec", "runs a command line", sink="command",
+      sink_args=(0,), severity="critical"),
+    R("cs.wmi", ("ManagementObjectSearcher", "ManagementClass", "ManagementScope", "*.Management.ManagementClass"), "recon",
+      "queries / uses WMI"),
+    R("cs.wmi-create", ("*.InvokeMethod",), "exec", "invokes a WMI method (Win32_Process.Create starts a process)",
+      sink="command", severity="high", check=_invoke_method),
+    # --- dynamic code / reflection ------------------------------------------------------------
+    R("cs.assembly-load", ("Assembly.Load", "Assembly.LoadFrom", "Assembly.LoadFile", "Assembly.UnsafeLoadFrom",
+                           "AppDomain.CurrentDomain.Load", "*.AppDomain.Load"),
+      "reflection", "loads a .NET assembly at runtime", sink="reflection", sink_args=(0,), severity="high"),
+    R("cs.reflection", ("Activator.CreateInstance", "Type.GetType", "*.GetMethod", "*.GetType.InvokeMember", "*.InvokeMember",
+                        "*.EntryPoint.Invoke", "*.MethodInfo.Invoke"),
+      "reflection", "creates objects / calls methods by name", sink="reflection", sink_args=(0,), severity="high", confidence=0.7),
+    R("cs.codedom", ("CSharpCodeProvider", "*.CompileAssemblyFromSource", "CSharpScript.EvaluateAsync", "CSharpScript.RunAsync",
+                     "CSharpScript.Create", "*.Scripting.CSharpScript.EvaluateAsync"),
+      "code-eval", "compiles / evaluates C# source at runtime", sink="code", sink_args=(0,), severity="critical"),
+    R("cs.marshal", ("Marshal.Copy", "Marshal.AllocHGlobal", "Marshal.FreeHGlobal", "Marshal.PtrToStructure", "Marshal.StructureToPtr",
+                     "Marshal.ReadByte", "Marshal.WriteByte", "Marshal.ReadIntPtr", "Marshal.WriteIntPtr", "Marshal.StringToHGlobalAnsi",
+                     "Marshal.StringToHGlobalUni", "Marshal.PtrToStringAnsi", "Marshal.PtrToStringUni", "Marshal.SizeOf",
+                     "Marshal.GetDelegateForFunctionPointer", "Marshal.GetFunctionPointerForDelegate"),
+      "memory", "moves data between managed and unmanaged memory"),
+    # --- SQL ------------------------------------------------------------------------------------
+    R("cs.sql-command", ("SqlCommand", "OleDbCommand", "OdbcCommand", "MySqlCommand", "NpgsqlCommand", "SQLiteCommand",
+                         "SqliteCommand", "OracleCommand", "SqlDataAdapter", "OleDbDataAdapter", "MySqlDataAdapter"),
+      "sql", "prepares a SQL command", sink="sql", sink_args=(0,), severity="critical",
+      note="safe when the SQL text is constant and values are added with Parameters.Add"),
+    R("cs.ef-raw", ("*.FromSqlRaw", "*.ExecuteSqlRaw", "*.ExecuteSqlRawAsync", "*.ExecuteSqlCommand", "*.SqlQuery", "*.FromSql",
+                    "*.SqlQueryRaw"), "sql", "runs raw SQL through Entity Framework", sink="sql", sink_args=(0,), severity="critical"),
+    R("cs.dapper", ("*.Query", "*.QueryAsync", "*.QueryFirst", "*.QueryFirstOrDefault", "*.QuerySingle", "*.Execute",
+                    "*.ExecuteAsync", "*.ExecuteScalar"), "sql", "runs a SQL query (Dapper / ADO.NET)", sink="sql", sink_args=(0,),
+      severity="critical", confidence=0.5),
+    R("cs.sql-exec", ("*.ExecuteReader", "*.ExecuteNonQuery", "*.ExecuteReaderAsync", "*.ExecuteNonQueryAsync", "*.Fill"),
+      "sql", "executes a prepared SQL command"),
+    R("cs.sql-conn", ("SqlConnection", "MySqlConnection", "NpgsqlConnection", "SQLiteConnection", "SqliteConnection",
+                      "OleDbConnection", "OracleConnection"), "sql", "opens a database connection"),
+    # --- deserialization ---------------------------------------------------------------------------
+    R("cs.binaryformatter", ("BinaryFormatter", "SoapFormatter", "NetDataContractSerializer", "LosFormatter", "ObjectStateFormatter",
+                             "*.Serialization.Formatters.Binary.BinaryFormatter"),
+      "deserialize", "creates a type-embedding .NET deserializer", flag="high", flag_title="Insecure .NET formatter",
+      note="these formatters instantiate whatever types the payload names; Microsoft marks them dangerous on any untrusted input"),
+    R("cs.deserialize", ("BinaryFormatter.Deserialize", "SoapFormatter.Deserialize", "NetDataContractSerializer.Deserialize",
+                         "LosFormatter.Deserialize", "ObjectStateFormatter.Deserialize", "*.UnsafeDeserialize",
+                         "JavaScriptSerializer.Deserialize", "XmlSerializer.Deserialize", "DataContractSerializer.ReadObject",
+                         "*.Deserialize"),
+      "deserialize", "deserializes an object graph", sink="deserialize", sink_args=(0,), severity="critical", confidence=0.7),
+    R("cs.json", ("JsonConvert.DeserializeObject", "JsonSerializer.Deserialize", "JsonConvert.SerializeObject", "JObject.Parse",
+                  "JsonDocument.Parse"), "encoding", "parses / writes JSON"),
+    # --- XML / LDAP ---------------------------------------------------------------------------------
+    R("cs.xml", ("XmlDocument", "XmlTextReader", "XmlReader.Create", "XDocument.Load", "XDocument.Parse", "XElement.Parse",
+                 "*.LoadXml", "XPathDocument"), "xml", "parses XML", sink="xml", sink_args=(0,), severity="medium", confidence=0.8,
+      note="XmlTextReader / XmlDocument on older .NET versions resolve external entities by default"),
+    R("cs.xpath", ("*.SelectNodes", "*.SelectSingleNode", "*.XPathSelectElement", "*.XPathSelectElements", "*.Evaluate",
+                   "XPathExpression.Compile"), "xml", "runs an XPath query", sink="xpath", sink_args=(0,), severity="high",
+      confidence=0.7),
+    R("cs.ldap", ("DirectorySearcher", "DirectoryEntry", "LdapConnection", "*.FindAll", "*.FindOne", "PrincipalContext",
+                  "UserPrincipal.FindByIdentity", "*.DirectoryServices.DirectorySearcher"),
+      "ldap", "queries Active Directory / LDAP", sink="ldap", sink_args=(1,), severity="high", confidence=0.8,
+      check=lambda cv: None if cv.name.endswith("DirectorySearcher") else {"sink": None}),
+    # --- files ---------------------------------------------------------------------------------------
+    R("cs.file-read", ("File.ReadAllText", "File.ReadAllBytes", "File.ReadAllLines", "File.ReadLines", "File.OpenRead", "File.OpenText",
+                       "File.Open", "StreamReader", "FileStream", "*.IO.File.ReadAllText", "File.ReadAllTextAsync"),
+      "fs-read", "reads a file", sink="path", sink_args=(0,), severity="high", source="file"),
+    R("cs.file-write", ("File.WriteAllText", "File.WriteAllBytes", "File.WriteAllLines", "File.AppendAllText", "File.Create",
+                        "File.OpenWrite", "StreamWriter", "File.WriteAllTextAsync", "File.Copy", "File.Move", "File.Delete",
+                        "File.Replace", "File.SetAttributes", "Directory.Delete", "Directory.Move", "Directory.CreateDirectory"),
+      "fs-write", "writes / deletes / moves files", sink="path", sink_args=(0,), severity="high"),
+    R("cs.dir-list", ("Directory.GetFiles", "Directory.GetDirectories", "Directory.EnumerateFiles", "Directory.EnumerateDirectories",
+                      "File.Exists", "Directory.Exists", "DirectoryInfo", "FileInfo"), "fs", "inspects the filesystem"),
+    R("cs.path-combine", ("Path.Combine",), "fs", "builds a filesystem path", confidence=0.6,
+      note="if a later argument is rooted (C:\\ or /) Path.Combine discards the earlier ones"),
+    R("cs.zip", ("ZipFile.ExtractToDirectory", "*.ExtractToFile", "ZipFile.Open", "ZipArchive", "GZipStream", "DeflateStream"),
+      "compression", "reads / extracts archives",
+      check=lambda cv: {"flag": "low", "flag_title": "Archive extraction without path checks"}
+      if cv.name.endswith(("ExtractToDirectory", "ExtractToFile")) else None),
+    R("cs.mappath", ("Server.MapPath", "*.MapPath"), "fs", "maps a URL path to a disk path", sink="path", sink_args=(0,),
+      severity="high"),
+    # --- HTTP client / network ----------------------------------------------------------------------
+    R("cs.httpclient", ("HttpClient.GetAsync", "HttpClient.PostAsync", "HttpClient.PutAsync", "HttpClient.DeleteAsync",
+                        "HttpClient.SendAsync", "HttpClient.GetStringAsync", "HttpClient.GetByteArrayAsync",
+                        "HttpClient.GetStreamAsync", "*.GetStringAsync", "*.GetByteArrayAsync", "*.GetAsync", "*.PostAsync"),
+      "http-client", "makes an HTTP request", sink="ssrf", sink_args=(0,), severity="high", source="network", confidence=0.8),
+    R("cs.httpclient-ctor", ("HttpClient", "HttpClientHandler", "RestClient", "RestRequest"), "http-client", "creates an HTTP client"),
+    R("cs.webclient", ("WebClient.DownloadString", "WebClient.DownloadData", "WebClient.DownloadFile", "WebClient.OpenRead",
+                       "WebClient.UploadString", "WebClient.UploadData", "WebClient.UploadValues", "*.DownloadString",
+                       "*.DownloadData", "*.DownloadFile", "*.DownloadStringTaskAsync", "*.DownloadFileTaskAsync", "*.UploadString",
+                       "WebRequest.Create", "HttpWebRequest.Create", "WebRequest.CreateHttp"),
+      "http-client", "downloads / uploads over HTTP", sink="ssrf", sink_args=(0,), severity="high", source="network"),
+    R("cs.webclient-ctor", ("WebClient",), "http-client", "creates a WebClient"),
+    R("cs.tcp", ("TcpClient", "TcpListener", "UdpClient", "Socket", "*.Sockets.TcpClient", "*.AcceptTcpClient", "*.AcceptSocket",
+                 "*.GetStream", "NetworkStream", "*.Connect", "*.ConnectAsync"),
+      "network", "uses TCP/UDP sockets", confidence=0.8),
+    R("cs.socket-recv", ("*.Receive", "*.ReceiveAsync", "*.ReceiveFrom"), "network", "receives data from a socket",
+      source="network", out_args=(0,), confidence=0.6),
+    R("cs.dns", ("Dns.GetHostEntry", "Dns.GetHostAddresses", "Dns.Resolve", "Dns.GetHostName"), "dns", "resolves host names"),
+    R("cs.ssl", ("SslStream", "*.AuthenticateAsClient", "*.AuthenticateAsServer"), "network", "uses TLS streams"),
+    R("cs.smtp", ("SmtpClient", "MailMessage", "*.Send"), "email", "sends email", confidence=0.4),
+    # --- web (ASP.NET) -----------------------------------------------------------------------------------
+    R("cs.response-write", ("Response.Write", "*.Response.Write", "Response.WriteAsync", "*.Response.WriteAsync", "Content",
+                            "Html.Raw", "*.Html.Raw", "HtmlString", "MvcHtmlString.Create"),
+      "http-server", "writes raw content into the HTTP response", sink="xss", sink_args=(0,), severity="high", confidence=0.7),
+    R("cs.redirect", ("Response.Redirect", "*.Response.Redirect", "Redirect", "RedirectPermanent", "LocalRedirect"), "redirect",
+      "redirects the client", sink="redirect", sink_args=(0,), severity="medium",
+      check=lambda cv: {"sink": None, "note": "LocalRedirect only allows local URLs"} if cv.name.endswith("LocalRedirect") else None),
+    R("cs.cookies", ("Response.Cookies.Append", "*.Cookies.Append", "HttpCookie", "CookieOptions"), "auth", "sets a cookie"),
+    R("cs.auth", ("*.SignInAsync", "*.SignOutAsync", "FormsAuthentication.SetAuthCookie", "FormsAuthentication.Authenticate",
+                  "*.PasswordSignInAsync", "*.CheckPasswordAsync", "*.ValidateCredentials", "JwtSecurityTokenHandler",
+                  "*.ValidateToken", "*.WriteToken", "SymmetricSecurityKey", "TokenValidationParameters"),
+      "auth", "authenticates users / handles tokens"),
+    R("cs.webapp", ("WebApplication.CreateBuilder", "*.Build", "*.UseRouting", "*.MapControllers", "*.UseAuthentication",
+                    "*.UseAuthorization", "Host.CreateDefaultBuilder", "*.Run"), "http-server", "configures the web application",
+      confidence=0.4),
+    # --- crypto / encoding ---------------------------------------------------------------------------------
+    R("cs.weak-hash", ("MD5.Create", "SHA1.Create", "MD5CryptoServiceProvider", "SHA1Managed", "SHA1CryptoServiceProvider",
+                       "MD5.HashData", "SHA1.HashData", "HMACMD5", "HMACSHA1"), "crypto", "computes an MD5/SHA-1 digest",
+      flag="low", flag_title="Weak hash algorithm (MD5/SHA-1)"),
+    R("cs.hash", ("SHA256.Create", "SHA512.Create", "SHA256.HashData", "HMACSHA256", "HMACSHA512", "Rfc2898DeriveBytes",
+                  "*.ComputeHash", "SHA256Managed"), "crypto", "computes a hash / derives a key"),
+    R("cs.weak-cipher", ("DESCryptoServiceProvider", "DES.Create", "TripleDES.Create", "TripleDESCryptoServiceProvider",
+                         "RC2CryptoServiceProvider", "RC2.Create"), "crypto", "uses a weak cipher", flag="medium",
+      flag_title="Weak cipher (DES / 3DES / RC2)"),
+    R("cs.cipher", ("Aes.Create", "AesManaged", "RijndaelManaged", "AesCryptoServiceProvider", "AesGcm", "*.CreateEncryptor",
+                    "*.CreateDecryptor", "RSA.Create", "RSACryptoServiceProvider", "*.Encrypt", "*.Decrypt"),
+      "crypto", "encrypts / decrypts data", confidence=0.8),
+    R("cs.dpapi", ("ProtectedData.Protect", "ProtectedData.Unprotect"), "crypto", "encrypts / decrypts with Windows DPAPI"),
+    R("cs.random", ("Random",), "random", "uses a non-cryptographic PRNG (System.Random)",
+      note="predictable; RandomNumberGenerator is the safe choice for tokens"),
+    R("cs.secure-random", ("RandomNumberGenerator.Create", "RandomNumberGenerator.GetBytes", "RNGCryptoServiceProvider",
+                           "RandomNumberGenerator.Fill", "Guid.NewGuid"), "random", "generates secure random data"),
+    R("cs.base64", ("Convert.FromBase64String", "Convert.ToBase64String", "Convert.FromHexString", "Convert.ToHexString",
+                    "Encoding.UTF8.GetString", "Encoding.ASCII.GetString", "Encoding.Unicode.GetString", "Encoding.Default.GetString"),
+      "encoding", "decodes / encodes data"),
+    R("cs.compare", ("string.Equals", "String.Equals", "string.Compare", "String.Compare", "*.Equals", "*.SequenceEqual",
+                     "CryptographicOperations.FixedTimeEquals"), "auth", "compares values", confidence=0.4),
+    # --- env / input / host ---------------------------------------------------------------------------------
+    R("cs.console-read", ("Console.ReadLine", "Console.Read", "Console.ReadKey", "Console.In.ReadToEnd"), "input",
+      "reads from the console", source="stdin"),
+    R("cs.cmdline", ("Environment.GetCommandLineArgs",), "input", "reads command-line arguments", source="argv"),
+    R("cs.env", ("Environment.GetEnvironmentVariable", "Environment.GetEnvironmentVariables", "Environment.ExpandEnvironmentVariables"),
+      "env", "reads environment variables", source="env"),
+    R("cs.config", ("ConfigurationManager.AppSettings", "*.GetConnectionString", "*.GetSection", "*.Configuration.GetValue"),
+      "env", "reads application configuration", confidence=0.7),
+    R("cs.identity", ("WindowsIdentity.GetCurrent", "*.Impersonate", "WindowsIdentity.RunImpersonated", "*.IsInRole",
+                      "WindowsPrincipal"), "privilege", "inspects / changes the Windows identity"),
+    R("cs.registry", ("Registry.*", "*.Win32.Registry.*", "RegistryKey.OpenBaseKey", "*.OpenSubKey", "*.CreateSubKey",
+                      "*.DeleteSubKey", "*.DeleteSubKeyTree"), "registry", "reads / writes the Windows registry"),
+    R("cs.service", ("ServiceController", "*.ServiceProcess.ServiceController"), "process", "controls Windows services"),
+    R("cs.threads", ("Thread", "Task.Run", "Task.Factory.StartNew", "ThreadPool.QueueUserWorkItem", "Parallel.For",
+                     "Parallel.ForEach"), "concurrency", "runs work concurrently"),
+    R("cs.sleep", ("Thread.Sleep", "Task.Delay"), "concurrency", "pauses execution"),
+    # --- sanitizers ---------------------------------------------------------------------------------------------
+    R("cs.sanitize", ("HttpUtility.HtmlEncode", "WebUtility.HtmlEncode", "HtmlEncoder.Default.Encode", "*.HtmlEncode",
+                      "HttpUtility.UrlEncode", "Uri.EscapeDataString", "WebUtility.UrlEncode", "int.Parse", "Int32.Parse",
+                      "int.TryParse", "long.Parse", "Guid.Parse", "Guid.TryParse", "Path.GetFileName", "Convert.ToInt32",
+                      "SecurityElement.Escape", "*.AntiXssEncoder.HtmlEncode", "Regex.Escape"),
+      "encoding", "escapes / converts a value", sanitizer=True, confidence=0.5),
+]
+
+MEMBERS = [
+    M("cs.request", ("*.Request.QueryString", "*.Request.Query", "*.Request.Form", "*.Request.Params", "*.Request.Cookies",
+                     "*.Request.Headers", "*.Request.Body", "*.Request.RawUrl", "*.Request.Url", "*.Request.Path",
+                     "*.Request.InputStream", "*.Request.Files", "*.Request.ServerVariables", "*.Request.UserAgent",
+                     "*.Request.RouteValues", "*.HttpContext.Request.Query", "*.Request.PathInfo"),
+      "http-server", "data from the HTTP request", source="http"),
+    M("cs.request-indexer", ("Request",), "http-server", "data from the HTTP request", source="http", confidence=0.5),
+    M("cs.psi-write", ("*.StartInfo.FileName", "*.StartInfo.Arguments", "ProcessStartInfo.FileName", "ProcessStartInfo.Arguments",
+                       "*.ProcessStartInfo.FileName", "*.ProcessStartInfo.Arguments"),
+      "exec", "sets the program / command line of a process", mode="write", sink="command", severity="critical"),
+    M("cs.redirect-stdio", ("*.StartInfo.RedirectStandardOutput", "*.StartInfo.RedirectStandardInput",
+                            "*.StartInfo.UseShellExecute", "*.StartInfo.CreateNoWindow"), "exec", "configures process I/O",
+      mode="write"),
+    M("cs.commandtext", ("*.CommandText",), "sql", "sets the SQL text of a command", mode="write", sink="sql", severity="critical"),
+    M("cs.ldap-filter", ("*.Filter",), "ldap", "sets an LDAP search filter", mode="write", sink="ldap", severity="high",
+      confidence=0.6),
+    M("cs.cert-callback", ("ServicePointManager.ServerCertificateValidationCallback", "*.ServerCertificateCustomValidationCallback",
+                           "*.RemoteCertificateValidationCallback"), "network", "overrides TLS certificate validation",
+      mode="write", flag="medium", flag_title="Custom TLS certificate validation",
+      note="a callback that returns true accepts any certificate"),
+    M("cs.dangerous-cert", ("HttpClientHandler.DangerousAcceptAnyServerCertificateValidator",), "network",
+      "accepts any TLS certificate", flag="medium", flag_title="TLS certificate verification disabled"),
+    M("cs.env-info", ("Environment.UserName", "Environment.MachineName", "Environment.UserDomainName", "Environment.OSVersion",
+                      "Environment.Is64BitOperatingSystem", "Environment.CurrentDirectory"), "recon",
+      "reads information about the host / user"),
+    M("cs.args", ("Environment.CommandLine",), "input", "the raw command line", source="argv"),
+]
+
+KV = list(COMMON_KV) + [
+    KVRule("kv.cs-ecb", ("Mode",), ("ciphermode.ecb",), "crypto", "Block cipher in ECB mode", "medium", "CipherMode.ECB leaks patterns"),
+    KVRule("kv.cs-use-shell", ("UseShellExecute",), ("true",), "exec", "UseShellExecute enabled", "info",
+           "the process is started through the Windows shell"),
+]
+
+PARAM_SOURCES = [
+    ParamSourceRule(("HttpRequest", "HttpContext", "IFormFile", "IFormCollection"), "http", "ASP.NET request object"),
+]
+
+IMPORTS = [
+    ImportHint("System.Diagnostics", "exec", "processes"),
+    ImportHint("System.Management.Automation", "exec", "PowerShell hosting"),
+    ImportHint("System.Management", "recon", "WMI"),
+    ImportHint("System.Net", "network", "networking"),
+    ImportHint("System.Net.Http", "http-client", "HTTP client"),
+    ImportHint("System.Net.Sockets", "network", "sockets"),
+    ImportHint("System.IO", "fs", "files and streams"),
+    ImportHint("System.IO.Compression", "compression", "archives"),
+    ImportHint("System.Data.SqlClient", "sql", "SQL Server client"),
+    ImportHint("Microsoft.Data.SqlClient", "sql", "SQL Server client"),
+    ImportHint("System.Data", "sql", "ADO.NET"),
+    ImportHint("Microsoft.EntityFrameworkCore", "sql", "Entity Framework Core"),
+    ImportHint("Dapper", "sql", "Dapper micro-ORM"),
+    ImportHint("System.Runtime.Serialization", "deserialize", "serialization"),
+    ImportHint("Newtonsoft.Json", "encoding", "Json.NET"),
+    ImportHint("System.Xml", "xml", "XML"),
+    ImportHint("System.DirectoryServices", "ldap", "Active Directory / LDAP"),
+    ImportHint("System.Reflection", "reflection", "reflection"),
+    ImportHint("System.Runtime.InteropServices", "memory", "native interop (P/Invoke, Marshal)"),
+    ImportHint("System.Security.Cryptography", "crypto", "cryptography"),
+    ImportHint("System.Security.Principal", "privilege", "Windows identities"),
+    ImportHint("Microsoft.Win32", "registry", "Windows registry"),
+    ImportHint("System.Threading", "concurrency", "threads / tasks"),
+    ImportHint("Microsoft.AspNetCore", "http-server", "ASP.NET Core"),
+    ImportHint("System.Web", "http-server", "ASP.NET (System.Web)"),
+    ImportHint("Microsoft.CodeAnalysis", "code-eval", "Roslyn compiler / scripting"),
+    ImportHint("System.CodeDom", "code-eval", "CodeDOM compiler"),
+]
+
+RULES = LanguageRules(
+    language="csharp",
+    api=API,
+    members=MEMBERS,
+    kv=KV,
+    param_sources=PARAM_SOURCES,
+    imports=IMPORTS,
+    receiver_propagators=("Add", "AddRange", "Append", "AppendLine", "AppendFormat", "Insert", "Write", "WriteLine", "Push",
+                          "Enqueue", "AddWithValue"),
+    comparators=("string.Equals", "String.Equals", "*.Equals", "string.Compare", "String.Compare", "*.SequenceEqual",
+                 "CryptographicOperations.FixedTimeEquals"),
+    route_methods=("MapGet", "MapPost", "MapPut", "MapDelete", "MapPatch", "MapMethods", "Map", "MapFallback"),
+)

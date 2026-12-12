@@ -1,0 +1,75 @@
+{
+  "behaviours": [
+    "10:rb.params",
+    "12:rb.system",
+    "15:rb.route",
+    "17:rb.backtick",
+    "17:rb.params",
+    "20:rb.route",
+    "21:rb.encoding",
+    "21:rb.params",
+    "23:rb.marshal",
+    "26:rb.route",
+    "28:rb.params",
+    "28:rb.yaml",
+    "31:rb.route",
+    "32:rb.params",
+    "34:rb.erb",
+    "37:rb.route",
+    "39:rb.params",
+    "39:rb.send",
+    "42:rb.route",
+    "44:rb.file-read",
+    "44:rb.params",
+    "47:rb.route",
+    "49:rb.params",
+    "49:rb.sql",
+    "53:rb.route",
+    "54:rb.params",
+    "54:rb.system",
+    "9:rb.route"
+  ],
+  "entry_points": [
+    "top-level Ruby code"
+  ],
+  "findings": [
+    "critical:taint-command@12",
+    "critical:taint-command@17",
+    "critical:taint-deserialize@23",
+    "critical:taint-template@34",
+    "high:taint-deserialize@28",
+    "high:taint-path@44",
+    "high:taint-reflection@39",
+    "high:taint-sql@49"
+  ],
+  "flows": [
+    "http@10 -> command@12 (rb.system)",
+    "http@17 -> command@17 (rb.backtick)",
+    "http@21 -> deserialize@23 (rb.marshal)",
+    "http@28 -> deserialize@28 (rb.yaml)",
+    "http@32 -> template@34 (rb.erb)",
+    "http@39 -> reflection@39 (rb.send)",
+    "http@44 -> path@44 (rb.file-read)",
+    "http@49 -> sql@49 (rb.sql)"
+  ],
+  "functions": [],
+  "imports": [
+    "erb",
+    "sinatra",
+    "yaml"
+  ],
+  "language": "ruby",
+  "parse_status": "clean",
+  "program_kind": [
+    "web server / API with 0 routes"
+  ],
+  "routes": [],
+  "strings": [
+    "endpoint@26:/config",
+    "endpoint@47:/user",
+    "sql@49:SELECT * FROM users WHERE name = '{\u2026}'"
+  ],
+  "web_keys": [
+    "inputs"
+  ]
+}

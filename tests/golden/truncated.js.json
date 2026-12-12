@@ -1,0 +1,36 @@
+{
+  "behaviours": [
+    "3:js.location",
+    "4:js.doc-write",
+    "5:js.fetch",
+    "6:js.atob",
+    "6:js.eval"
+  ],
+  "entry_points": [
+    "top-level code runs on load/import (6 calls)"
+  ],
+  "findings": [
+    "high:taint-xss@4",
+    "low:dynamic-code@6"
+  ],
+  "flows": [
+    "dom@3 -> xss@4 (js.doc-write)"
+  ],
+  "functions": [],
+  "imports": [],
+  "language": "javascript",
+  "parse_status": "poor",
+  "program_kind": [
+    "browser-side script (runs in the visitor's browser)"
+  ],
+  "routes": [],
+  "strings": [
+    "decoded@6:alert(1)",
+    "endpoint@5:/api/track?u="
+  ],
+  "web_keys": [
+    "dom_sinks",
+    "inputs",
+    "requests"
+  ]
+}
